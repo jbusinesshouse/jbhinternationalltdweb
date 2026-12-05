@@ -7,7 +7,7 @@ export type UserProfile = {
   phone: string | null;
   store_name: string | null;
   avatar_url: string | null;
-  store_type: "wholesale" | "retail" | null;
+  store_type: "general" | "wholesale" | "retail" | null;
   address: string | null;
   district: string | null;
   upazila: string | null;
@@ -47,9 +47,10 @@ export function buildShellProfile(user: User): UserProfile {
     full_name: fullName,
     email: user.email ?? null,
     phone: null,
-    store_name: fullName ?? user.email?.split("@")[0] ?? "আমার দোকান",
+    // No profile row yet: unknown type, so no seller menus until it is completed.
+    store_name: null,
     avatar_url: null,
-    store_type: "retail",
+    store_type: null,
     address: null,
     district: null,
     upazila: null,
@@ -59,25 +60,20 @@ export function buildShellProfile(user: User): UserProfile {
 }
 
 /**
- * Authenticated checkout: any store_type may order unless frozen.
- * Future guest web checkout (phone OTP) can pass `guestVerified: true`
- * without a profile — keep that path separate from this helper’s default.
+ * Ordering needs a signed-in account (no guest checkout): any account type
+ * may order unless frozen.
  */
 export function canPlaceOrders(
-  profile: Pick<UserProfile, "store_type" | "status"> | null,
-  options?: { guestVerified?: boolean }
+  profile: Pick<UserProfile, "store_type" | "status"> | null
 ): boolean {
-  if (options?.guestVerified) return true;
   if (!profile) return false;
   if (profile.status === "freeze") return false;
   return true;
 }
 
 export function getOrderBlockReason(
-  profile: Pick<UserProfile, "store_type" | "status"> | null,
-  options?: { guestVerified?: boolean }
+  profile: Pick<UserProfile, "store_type" | "status"> | null
 ): string | null {
-  if (options?.guestVerified) return null;
   if (!profile) return "অর্ডার করতে সাইন ইন করুন।";
   if (profile.status === "freeze") {
     return "আপনার অ্যাকাউন্ট ফ্রিজ করা আছে, এখন অর্ডার করা যাবে না।";

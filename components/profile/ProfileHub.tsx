@@ -10,7 +10,16 @@ import { canSell } from "@/lib/accountStatus";
 import { normalizeProfile, type UserProfile } from "@/lib/profile";
 import { LINKS } from "@/lib/constants";
 import { uploadAvatarFile } from "@/lib/productMedia";
-import { isProductListingAccount } from "@/lib/moqRules";
+import { BecomeSellerCard } from "@/components/account/BecomeSellerCard";
+import {
+  ACCOUNT_TYPE_OPTIONS,
+  accountTypeLabel,
+  isAccountType,
+  isGeneralAccount,
+  isSellerAccount,
+  requiresStoreDetails,
+  type AccountType,
+} from "@/lib/accountType";
 import { apiRequest } from "@/lib/api";
 import { supabase } from "@/lib/supabase/browser";
 import { isProfileComplete } from "@/lib/utils";
@@ -68,9 +77,9 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
   }, [userId]);
 
   const isSeller = profile?.store_type === "wholesale";
-  const isListingAccount = isProductListingAccount(profile?.store_type);
-  const canUploadProducts =
-    isProductListingAccount(profile?.store_type) && canSell(profile?.status);
+  const isListingAccount = isSellerAccount(profile?.store_type);
+  const isGeneral = isGeneralAccount(profile?.store_type);
+  const canUploadProducts = isListingAccount && canSell(profile?.status);
   const displayName = profile?.full_name || profile?.store_name || "ব্যবহারকারী";
 
   const menuSections = useMemo(
@@ -112,7 +121,7 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
       {
         title: "আরও",
         items: [
-          { href: "/hub", label: "সেলার হাব" },
+          { href: "/hub", label: isListingAccount ? "সেলার হাব" : "হাব" },
           { href: "/content-creator-referral", label: "কনটেন্ট ক্রিয়েটর রেফারেল" },
           { href: "/support", label: "সাহায্য" },
           { href: "/about", label: "আমাদের সম্পর্কে" },
@@ -240,6 +249,12 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
               <>
                 <h2 className="text-xl font-extrabold">{profile.full_name}</h2>
                 <p className="text-sm text-muted">{userEmail}</p>
+                <p className="mt-1 text-xs font-bold text-primary-strong">
+                  {accountTypeLabel(profile.store_type)}
+                  {profile.store_type === "wholesale" && profile.status === "restricted"
+                    ? " · অনুমোদনের অপেক্ষায়"
+                    : ""}
+                </p>
                 <button
                   type="button"
                   onClick={() => {
@@ -309,6 +324,8 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
         ) : null
       )}
 
+      {isGeneral && <BecomeSellerCard className="mb-4" />}
+
       <div className="flex flex-col gap-3">
         <Button
           variant="outline"
@@ -338,47 +355,39 @@ function CompleteProfileForm({
   profile: UserProfile;
   onSaved: () => Promise<void>;
 }) {
+  // A stored type is locked; only an incomplete (NULL) profile may pick one.
+  const lockedType = isAccountType(profile.store_type) ? profile.store_type : null;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     full_name: profile.full_name ?? "",
     phone: profile.phone ?? "",
     store_name: profile.store_name ?? "",
-    store_type: (profile.store_type ?? "retail") as "wholesale" | "retail",
+    store_type: (lockedType ?? "general") as AccountType,
     address: profile.address ?? "",
     district: profile.district ?? "",
     upazila: profile.upazila ?? "",
   });
-
-  useEffect(() => {
-    setForm({
-      full_name: profile.full_name ?? "",
-      phone: profile.phone ?? "",
-      store_name: profile.store_name ?? "",
-      store_type: (profile.store_type ?? "retail") as "wholesale" | "retail",
-      address: profile.address ?? "",
-      district: profile.district ?? "",
-      upazila: profile.upazila ?? "",
-    });
-  }, [profile]);
+  const needsStore = requiresStoreDetails(form.store_type);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      // store_type and status are locked server-side; never send them.
-      const { store_type: _storeType, ...editable } = form;
-      void _storeType;
+      // PUT keeps a stored type and sets the type only while it is NULL.
       await apiRequest("/profiles/me", {
-        method: "PATCH",
+        method: "PUT",
         auth: true,
         body: {
-          ...editable,
-          store_name: editable.store_name || null,
-          address: editable.address || null,
-          district: editable.district || null,
-          upazila: editable.upazila || null,
+          full_name: form.full_name.trim(),
+          phone: form.phone.trim(),
+          store_type: form.store_type,
+          store_name: needsStore ? form.store_name.trim() || null : null,
+          address: form.address.trim() || null,
+          district: form.district.trim() || null,
+          upazila: form.upazila.trim() || null,
+          avatar_url: profile.avatar_url,
         },
       });
     } catch (err) {
@@ -393,11 +402,20 @@ function CompleteProfileForm({
   const missingFields = [
     !form.full_name && "পুরো নাম",
     !form.phone && "মোবাইল নম্বর",
-    !form.store_name && "দোকানের নাম",
-    !form.address && "ঠিকানা",
-    !form.district && "জেলা",
-    !form.upazila && "উপজেলা",
+    needsStore && !form.store_name && "দোকানের নাম",
+    needsStore && !form.address && "ঠিকানা",
+    needsStore && !form.district && "জেলা",
+    needsStore && !form.upazila && "উপজেলা",
   ].filter(Boolean);
+
+  const fields: (readonly [keyof typeof form, string, boolean])[] = [
+    ["full_name", "পুরো নাম *", true],
+    ["phone", "মোবাইল নম্বর *", true],
+    ...(needsStore ? ([["store_name", "দোকানের নাম *", true]] as const) : []),
+    ["address", needsStore ? "ঠিকানা *" : "ঠিকানা (ঐচ্ছিক)", needsStore],
+    ["district", needsStore ? "জেলা *" : "জেলা (ঐচ্ছিক)", needsStore],
+    ["upazila", needsStore ? "উপজেলা *" : "উপজেলা (ঐচ্ছিক)", needsStore],
+  ];
 
   return (
     <Card>
@@ -416,20 +434,43 @@ function CompleteProfileForm({
             {error}
           </p>
         )}
-        {(
-          [
-            ["full_name", "পুরো নাম *"],
-            ["phone", "মোবাইল নম্বর *"],
-            ["store_name", "দোকানের নাম *"],
-            ["address", "ঠিকানা *"],
-            ["district", "জেলা *"],
-            ["upazila", "উপজেলা *"],
-          ] as const
-        ).map(([key, label]) => (
+        <div>
+          <label className="text-sm font-bold">অ্যাকাউন্টের ধরন</label>
+          {lockedType ? (
+            <>
+              <p className="mt-1 rounded-xl bg-surface px-4 py-2.5 text-[15px] font-semibold">
+                {accountTypeLabel(lockedType)}
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                অ্যাকাউন্টের ধরন এখান থেকে বদলানো যায় না। বদলাতে চাইলে সাপোর্টে যোগাযোগ করুন।
+              </p>
+            </>
+          ) : (
+            <div className="mt-1 grid gap-3 sm:grid-cols-3">
+              {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={form.store_type === opt.value}
+                  onClick={() => setForm((prev) => ({ ...prev, store_type: opt.value }))}
+                  className={`flex flex-col gap-0.5 rounded-xl border-2 px-4 py-3 text-left transition-colors ${
+                    form.store_type === opt.value
+                      ? "border-primary bg-primary-soft"
+                      : "border-border bg-white hover:border-primary/60"
+                  }`}
+                >
+                  <span className="text-[15px] font-bold">{opt.title}</span>
+                  <span className="text-xs text-muted">{opt.desc}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {fields.map(([key, label, required]) => (
           <div key={key}>
             <label className="text-sm font-bold">{label}</label>
             <input
-              required
+              required={required}
               value={form[key]}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, [key]: e.target.value }))
@@ -438,15 +479,6 @@ function CompleteProfileForm({
             />
           </div>
         ))}
-        <div>
-          <label className="text-sm font-bold">অ্যাকাউন্টের ধরন</label>
-          <p className="mt-1 rounded-xl bg-surface px-4 py-2.5 text-[15px] font-semibold">
-            {form.store_type === "wholesale" ? "পাইকারি · Wholesale" : "খুচরা · Retail"}
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            অ্যাকাউন্টের ধরন সাইন আপের সময় ঠিক হয় এবং এখান থেকে বদলানো যায় না। বদলাতে চাইলে সাপোর্টে যোগাযোগ করুন।
-          </p>
-        </div>
         <Button type="submit" disabled={saving} className="w-full">
           {saving ? "সেভ হচ্ছে..." : "সেভ করে এগিয়ে যান"}
         </Button>

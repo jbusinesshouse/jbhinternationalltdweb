@@ -15,6 +15,7 @@ import {
   PlusIcon,
   UserIcon,
 } from "@/components/ui/icons";
+import { isSellerAccount } from "@/lib/accountType";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/lib/profile";
 
@@ -103,7 +104,7 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
   }
 
   const name = displayNameFor(user, profile);
-  const isSeller = profile?.store_type === "wholesale" || profile?.store_type === "retail";
+  const isSeller = isSellerAccount(profile?.store_type);
 
   const signOut = async () => {
     setSigningOut(true);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import { DashboardChips, DashboardNav } from "@/components/account/DashboardNav";
 import { Avatar } from "@/components/layout/AccountMenu";
-import { STORE_TYPE_LABEL } from "@/lib/labels";
+import { accountTypeLabel, isGeneralAccount } from "@/lib/accountType";
 import type { UserProfile } from "@/lib/profile";
 
 const footerLinks = [
@@ -17,7 +17,10 @@ type DashboardShellProps = {
 };
 
 export function DashboardShell({ children, profile }: DashboardShellProps) {
-  const name = profile.store_name || profile.full_name || "অ্যাকাউন্ট";
+  // General users have no store, so lead with their own name.
+  const name = isGeneralAccount(profile.store_type)
+    ? profile.full_name || profile.store_name || "অ্যাকাউন্ট"
+    : profile.store_name || profile.full_name || "অ্যাকাউন্ট";
 
   return (
     <div className="mx-auto flex max-w-[1320px] gap-6 px-4 py-5 sm:px-6 sm:py-6">
@@ -31,10 +34,14 @@ export function DashboardShell({ children, profile }: DashboardShellProps) {
               {profile.store_type && (
                 <span
                   className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    profile.store_type === "retail" ? "bg-teal-soft text-teal" : "bg-navy-soft text-navy"
+                    profile.store_type === "retail"
+                      ? "bg-teal-soft text-teal"
+                      : profile.store_type === "general"
+                        ? "bg-surface text-foreground/80"
+                        : "bg-navy-soft text-navy"
                   }`}
                 >
-                  {STORE_TYPE_LABEL[profile.store_type]}
+                  {accountTypeLabel(profile.store_type)}
                 </span>
               )}
             </div>

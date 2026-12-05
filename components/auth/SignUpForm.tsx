@@ -8,6 +8,7 @@ import { authErrorMessage, errorBoxClass, inputClass, labelClass } from "@/compo
 import { DISTRICTS, getUpazilasForDistrict } from "@/lib/bdLocations";
 import { LINKS } from "@/lib/constants";
 import { apiRequest } from "@/lib/api";
+import { ACCOUNT_TYPE_OPTIONS, requiresStoreDetails, type AccountType } from "@/lib/accountType";
 import { uploadAvatarFile } from "@/lib/productMedia";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/lib/profile";
@@ -23,7 +24,10 @@ export function SignUpForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [storeName, setStoreName] = useState("");
-  const [storeType, setStoreType] = useState<"wholesale" | "retail">("retail");
+  const [storeType, setStoreType] = useState<AccountType>("general");
+  // Sellers must give store name and full address; general users may skip them.
+  const isSeller = requiresStoreDetails(storeType);
+  const req = isSeller ? " *" : " (ঐচ্ছিক)";
   const [address, setAddress] = useState("");
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
@@ -76,10 +80,7 @@ export function SignUpForm() {
       !trimmedEmail ||
       !trimmedPhone ||
       !password ||
-      !trimmedStoreName ||
-      !trimmedAddress ||
-      !district ||
-      !upazila
+      (isSeller && (!trimmedStoreName || !trimmedAddress || !district || !upazila))
     ) {
       setError("* চিহ্নিত সব ঘর পূরণ করুন।");
       return;
@@ -148,11 +149,11 @@ export function SignUpForm() {
         body: {
           full_name: trimmedFullName,
           phone: trimmedPhone,
-          store_name: trimmedStoreName,
+          store_name: isSeller ? trimmedStoreName : null,
           store_type: storeType,
-          address: trimmedAddress,
-          district,
-          upazila,
+          address: trimmedAddress || null,
+          district: district || null,
+          upazila: upazila || null,
           avatar_url: avatarUrl,
           referral_creator_id: referralCreatorId,
         },
@@ -215,13 +216,8 @@ export function SignUpForm() {
 
       <div>
         <label className={labelClass}>অ্যাকাউন্টের ধরন *</label>
-        <div className="grid grid-cols-2 gap-3">
-          {(
-            [
-              { value: "retail", title: "খুচরা · Retail", body: "কিনতে ও বিক্রি করতে" },
-              { value: "wholesale", title: "পাইকারি · Wholesale", body: "অ্যাডমিন অনুমোদনের পর বিক্রি চালু" },
-            ] as const
-          ).map((opt) => (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {ACCOUNT_TYPE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               type="button"
@@ -232,26 +228,33 @@ export function SignUpForm() {
               }`}
             >
               <span className="text-[15px] font-bold">{opt.title}</span>
-              <span className="text-xs text-muted">{opt.body}</span>
+              <span className="text-xs text-muted">{opt.desc}</span>
             </button>
           ))}
         </div>
+        {!isSeller && (
+          <p className="mt-2 text-xs text-muted">
+            পরে বিক্রেতা হতে চাইলে সাপোর্টে আবেদন করতে পারবেন।
+          </p>
+        )}
       </div>
 
-      <div>
-        <label htmlFor="su-store" className={labelClass}>দোকান / গুদামের নাম *</label>
-        <input id="su-store" type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)} className={inputClass} required />
-      </div>
+      {isSeller && (
+        <div>
+          <label htmlFor="su-store" className={labelClass}>দোকান / গুদামের নাম *</label>
+          <input id="su-store" type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)} className={inputClass} required />
+        </div>
+      )}
 
       <div>
-        <label htmlFor="su-address" className={labelClass}>ঠিকানা *</label>
-        <input id="su-address" type="text" value={address} onChange={(e) => setAddress(e.target.value)} className={inputClass} autoComplete="street-address" required />
+        <label htmlFor="su-address" className={labelClass}>ঠিকানা{req}</label>
+        <input id="su-address" type="text" value={address} onChange={(e) => setAddress(e.target.value)} className={inputClass} autoComplete="street-address" required={isSeller} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="su-district" className={labelClass}>জেলা *</label>
-          <select id="su-district" value={district} onChange={(e) => handleDistrictChange(e.target.value)} className={inputClass} required>
+          <label htmlFor="su-district" className={labelClass}>জেলা{req}</label>
+          <select id="su-district" value={district} onChange={(e) => handleDistrictChange(e.target.value)} className={inputClass} required={isSeller}>
             <option value="">জেলা বাছাই করুন</option>
             {DISTRICTS.map((d) => (
               <option key={d} value={d}>{d}</option>
@@ -259,8 +262,8 @@ export function SignUpForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="su-upazila" className={labelClass}>উপজেলা *</label>
-          <select id="su-upazila" value={upazila} onChange={(e) => setUpazila(e.target.value)} className={inputClass} disabled={!district} required>
+          <label htmlFor="su-upazila" className={labelClass}>উপজেলা{req}</label>
+          <select id="su-upazila" value={upazila} onChange={(e) => setUpazila(e.target.value)} className={inputClass} disabled={!district} required={isSeller}>
             <option value="">উপজেলা বাছাই করুন</option>
             {availableUpazilas.map((u) => (
               <option key={u} value={u}>{u}</option>

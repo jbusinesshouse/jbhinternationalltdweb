@@ -6,10 +6,16 @@ import { Button } from "@/components/ui/Button";
 import { Card, PageHeader } from "@/components/ui/PageElements";
 import { apiRequest } from "@/lib/api";
 
-export function SupportForm() {
+export function SupportForm({
+  initialSubject = "",
+  initialMessage = "",
+}: {
+  initialSubject?: string;
+  initialMessage?: string;
+} = {}) {
   const router = useRouter();
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
+  const [message, setMessage] = useState(initialMessage);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

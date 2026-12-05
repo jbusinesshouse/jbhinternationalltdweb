@@ -31,6 +31,7 @@ export function bnPrice(value: number | string): string {
 export const STORE_TYPE_LABEL: Record<string, string> = {
   wholesale: "পাইকারি",
   retail: "খুচরা",
+  general: "সাধারণ",
 };
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {

@@ -11,7 +11,7 @@ export const LEGAL_COMPANY = "JBH International Limited";
 export const LEGAL_ADDRESS_EN = "Ahmed Tower, Banani, Dhaka, Bangladesh";
 export const LEGAL_ADDRESS_BN = "আহমেদ টাওয়ার, বনানী, ঢাকা, বাংলাদেশ";
 export const LEGAL_EFFECTIVE_DATE = "31 October 2026";
-export const LEGAL_LAST_UPDATED = "31 October 2026";
+export const LEGAL_LAST_UPDATED = "5 December 2026";
 
 export type LegalSection = {
   title: string;
@@ -41,16 +41,16 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: "2. Scope",
       paragraphs: [
-        "This Policy applies to everyone who uses the Platform: registered users (wholesale sellers, retail sellers and buyers), visitors who only browse, and people who place an order on the website without creating an account. It also covers the emails and push notifications we send. By creating an account, placing an order, or using the Platform, you acknowledge this Policy.",
+        "This Policy applies to everyone who uses the Platform: registered users (general users who buy, retail sellers and wholesale sellers) and visitors who only browse. It also covers the emails and push notifications we send. By creating an account, placing an order, or using the Platform, you acknowledge this Policy.",
       ],
     },
     {
       title: "3. Information we collect",
       paragraphs: [
-        "Account and profile data: name, email address, phone number, password (handled by our authentication provider and never visible to us in readable form), profile photo, store name, store type (wholesale or retail), store address (district, upazila, address), referral code you enter at sign-up, and your account status (for example active, restricted, or freeze). Wholesale accounts are reviewed by us before selling is switched on.",
+        "Account and profile data: name, email address, phone number, password (handled by our authentication provider and never visible to us in readable form), profile photo, account type (general, retail or wholesale), and for seller accounts the store name and store address (district, upazila, address; optional for general accounts), referral code you enter at sign-up, and your account status (for example active, restricted, or freeze). Wholesale accounts are reviewed by us before selling is switched on.",
         "Photos you choose: the app asks for access to your photo library only when you pick a picture (for a profile photo, product images, or review photos). We do not browse your gallery, and the app does not use your camera, location, contacts, or microphone. Images are reduced in size on your device before upload. Pictures you upload to listings, profiles, and reviews can be opened by anyone who has the image link.",
         "Delivery and order data: saved delivery addresses; and, for each order, your name, phone number, email (if given), city and delivery address, the items, sizes, colours and quantities, and price records (base price, service charge rate, service charge amount, and final price).",
-        "Ordering without an account (website): if you order as a guest we collect your name, mobile number, optional email, and delivery address. We send a one-time code by SMS to confirm your number. The code is stored only in a scrambled (hashed) form, expires within minutes, and is used once. We create a limited buyer record tied to your phone number so the order can be handled. The Android app currently requires an account to order.",
+        "You need an account to place an order, on both the app and the website. We do not offer ordering without an account. If a limited buyer record was created for an earlier website order placed without an account, we keep it as part of that order’s records.",
         "Marketplace activity: product listings you create (names, descriptions, images, prices you enter as base amounts, before the service charge, MOQ, stock and variants), reviews and ratings, and related notifications.",
         "Communications: chat messages between users, support requests, reports you make about users or listings (reason and any details you add), and the list of users you block.",
         "Promotions and referrals: product advertisement requests, featured-store requests, and, if you apply to be a referral / content-creator partner, your name, phone number, social platform, profile link, follower count and message.",
@@ -67,7 +67,6 @@ export const PRIVACY_POLICY: LegalDocument = {
         "To run the marketplace: show listings (including wholesale/retail filters), calculate and show buyers prices that include the JBH service charge (currently 10% on wholesale sellers’ base prices and 15% on retail sellers’ base prices), process orders, tell the people involved about order events, and keep price and service charge records.",
         "To let you chat, receive notifications (push and in-app), contact support, leave reviews, block users, and report problems.",
         "To process optional promotions (ads, featured stores) and referral partnerships you choose to join, including showing referral partners a limited summary of people who joined with their code.",
-        "To confirm your phone number by SMS when you order as a guest, and to prevent misuse of that feature.",
         "To send you service messages (orders, account, policy changes) and, where allowed, announcements by email. Every announcement email has an unsubscribe link.",
         "To keep the Platform secure, prevent fraud and abuse, fix problems, improve performance, and comply with the law.",
       ],
@@ -75,10 +74,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: "5. Who can see your information",
       paragraphs: [
-        "Public information: a seller’s store page is visible to anyone, including without an account. It shows the store name, photo, the seller’s name, district, upazila and store address, and the listings. Reviews show the reviewer’s name and photo, rating, comment, and any review photos.",
+        "Public information: a seller’s store page is visible to anyone, including without an account. It shows the store name, photo, the seller’s name, district, upazila and store address, and the listings. A general user has no store page: other users can see only their name and photo, never their address. Reviews show the reviewer’s name and photo, rating, comment, and any review photos.",
         "Between buyers and sellers: when you place an order, the seller sees your name, phone number, email (if given), and delivery address so they can fulfil it. You can see the seller’s store details and contact number for that order.",
         "Referral partners: if you register with a referral code, that partner can see a summary that includes your display name (store name or name), account type, and join date. They do not see your phone, email, or address.",
-        "Service providers that process data for us, under our instructions: Supabase (database, sign-in, and file storage), Resend (email delivery), Expo’s push notification service together with Google (Android) and Apple (iOS) notification systems, a provider that sends SMS codes for website guest orders, Google Play (app update checks), and our hosting providers. Our team can also see account, order, report and support information in internal admin tools in order to provide support and moderate the Platform.",
+        "Service providers that process data for us, under our instructions: Supabase (database, sign-in, and file storage), Resend (email delivery), Expo’s push notification service together with Google (Android) and Apple (iOS) notification systems, Google Play (app update checks), and our hosting providers. Our team can also see account, order, report and support information in internal admin tools in order to provide support and moderate the Platform.",
         "Others: authorities when the law requires it, and professional advisers under confidentiality.",
         "We do not sell your personal data and we do not share it with advertisers.",
       ],
@@ -94,7 +93,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       title: "7. How long we keep data",
       paragraphs: [
         "We keep account and transaction data while your account is active and afterwards as needed for legal, accounting, dispute, and security purposes. Order price and service charge records are kept as part of order records.",
-        "One-time SMS codes are short-lived and are removed or become unusable soon after they expire. Push tokens are switched off when you sign out or when a device stops accepting them. If you unsubscribe from emails, we keep your email address on a do-not-email list so we do not email you again.",
+        "Push tokens are switched off when you sign out or when a device stops accepting them. If you unsubscribe from emails, we keep your email address on a do-not-email list so we do not email you again.",
         "You can ask us to delete your account (see section 9). Some data may be kept where the law or a legitimate need (for example a dispute or fraud prevention) requires it, and some data may remain in backups for a limited period.",
       ],
     },
@@ -149,16 +148,16 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: "২. পরিধি",
       paragraphs: [
-        "এই নীতি প্ল্যাটফর্মের সবার জন্য প্রযোজ্য: নিবন্ধিত ব্যবহারকারী (পাইকারি সেলার, খুচরা সেলার ও ক্রেতা), যারা শুধু ঘুরে দেখেন এমন ভিজিটর, এবং যারা অ্যাকাউন্ট না খুলে ওয়েবসাইটে অর্ডার করেন। আমরা যে ইমেইল ও পুশ নোটিফিকেশন পাঠাই সেগুলোও এর আওতায়। অ্যাকাউন্ট খুলে, অর্ডার করে বা প্ল্যাটফর্ম ব্যবহার করে আপনি এই নীতি স্বীকার করেন।",
+        "এই নীতি প্ল্যাটফর্মের সবার জন্য প্রযোজ্য: নিবন্ধিত ব্যবহারকারী (কেনাকাটা করা সাধারণ ব্যবহারকারী, খুচরা সেলার ও পাইকারি সেলার) এবং যারা শুধু ঘুরে দেখেন এমন ভিজিটর। আমরা যে ইমেইল ও পুশ নোটিফিকেশন পাঠাই সেগুলোও এর আওতায়। অ্যাকাউন্ট খুলে, অর্ডার করে বা প্ল্যাটফর্ম ব্যবহার করে আপনি এই নীতি স্বীকার করেন।",
       ],
     },
     {
       title: "৩. আমরা যে তথ্য সংগ্রহ করি",
       paragraphs: [
-        "অ্যাকাউন্ট ও প্রোফাইল তথ্য: নাম, ইমেইল, ফোন নম্বর, পাসওয়ার্ড (আমাদের অথেন্টিকেশন প্রদানকারী এটি সামলায়; আমরা পড়ার মতো আকারে দেখতে পাই না), প্রোফাইল ছবি, দোকানের নাম, দোকানের ধরন (পাইকারি বা খুচরা), দোকানের ঠিকানা (জেলা, উপজেলা, ঠিকানা), সাইন আপের সময় দেওয়া রেফারেল কোড এবং অ্যাকাউন্ট স্ট্যাটাস (যেমন active, restricted বা freeze)। বিক্রি চালু করার আগে পাইকারি অ্যাকাউন্ট আমরা যাচাই করি।",
+        "অ্যাকাউন্ট ও প্রোফাইল তথ্য: নাম, ইমেইল, ফোন নম্বর, পাসওয়ার্ড (আমাদের অথেন্টিকেশন প্রদানকারী এটি সামলায়; আমরা পড়ার মতো আকারে দেখতে পাই না), প্রোফাইল ছবি, অ্যাকাউন্টের ধরন (সাধারণ, খুচরা বা পাইকারি), এবং সেলার অ্যাকাউন্টের ক্ষেত্রে দোকানের নাম ও দোকানের ঠিকানা (জেলা, উপজেলা, ঠিকানা; সাধারণ অ্যাকাউন্টে ঐচ্ছিক), সাইন আপের সময় দেওয়া রেফারেল কোড এবং অ্যাকাউন্ট স্ট্যাটাস (যেমন active, restricted বা freeze)। বিক্রি চালু করার আগে পাইকারি অ্যাকাউন্ট আমরা যাচাই করি।",
         "আপনার বাছাই করা ছবি: প্রোফাইল ছবি, পণ্যের ছবি বা রিভিউয়ের ছবি দেওয়ার সময়ই কেবল অ্যাপ আপনার ফটো লাইব্রেরিতে প্রবেশের অনুমতি চায়। আমরা আপনার গ্যালারি ঘেঁটে দেখি না, আর অ্যাপ আপনার ক্যামেরা, লোকেশন, কন্টাক্ট বা মাইক্রোফোন ব্যবহার করে না। আপলোডের আগে ছবি আপনার ডিভাইসেই ছোট করা হয়। তালিকা, প্রোফাইল ও রিভিউয়ে আপলোড করা ছবির লিংক যার কাছে আছে সে-ই ছবিটি খুলতে পারে।",
         "ডেলিভারি ও অর্ডার তথ্য: সংরক্ষিত ডেলিভারি ঠিকানা; এবং প্রতিটি অর্ডারে আপনার নাম, ফোন নম্বর, ইমেইল (দিলে), শহর ও ডেলিভারি ঠিকানা, পণ্য, সাইজ, রং ও পরিমাণ এবং মূল্যের রেকর্ড (বেস মূল্য, সার্ভিস চার্জ হার, সার্ভিস চার্জের পরিমাণ ও সার্ভিস চার্জসহ মূল্য)।",
-        "অ্যাকাউন্ট ছাড়া অর্ডার (ওয়েবসাইট): অতিথি হিসেবে অর্ডার করলে আমরা আপনার নাম, মোবাইল নম্বর, ঐচ্ছিক ইমেইল ও ডেলিভারি ঠিকানা নিই। আপনার নম্বর নিশ্চিত করতে SMS-এ একটি এককালীন কোড পাঠাই। কোডটি শুধু এলোমেলো (হ্যাশ) আকারে রাখা হয়, কয়েক মিনিটেই মেয়াদ শেষ হয় এবং একবারই ব্যবহার করা যায়। অর্ডার সামলানোর জন্য আপনার ফোন নম্বরের সাথে যুক্ত একটি সীমিত ক্রেতা-রেকর্ড তৈরি হয়। অ্যান্ড্রয়েড অ্যাপে এখন অর্ডার করতে অ্যাকাউন্ট লাগে।",
+        "অ্যাপ ও ওয়েবসাইট — দুই জায়গাতেই অর্ডার করতে অ্যাকাউন্ট লাগে। অ্যাকাউন্ট ছাড়া অর্ডারের সুবিধা আমরা দিই না। আগে অ্যাকাউন্ট ছাড়া ওয়েবসাইটে করা কোনো অর্ডারের জন্য সীমিত ক্রেতা-রেকর্ড তৈরি হয়ে থাকলে তা সেই অর্ডারের রেকর্ডের অংশ হিসেবে রাখি।",
         "মার্কেটপ্লেস কার্যক্রম: আপনার তৈরি পণ্য তালিকা (নাম, বর্ণনা, ছবি, আপনার লেখা সার্ভিস চার্জ ছাড়া বেস মূল্য, MOQ, স্টক ও ভ্যারিয়েন্ট), রিভিউ ও রেটিং এবং সংশ্লিষ্ট নোটিফিকেশন।",
         "যোগাযোগ: ব্যবহারকারীদের মধ্যে চ্যাট মেসেজ, সাপোর্ট অনুরোধ, কোনো ব্যবহারকারী বা তালিকা সম্পর্কে আপনার রিপোর্ট (কারণ ও আপনার দেওয়া বিবরণ) এবং আপনার ব্লক করা ব্যবহারকারীদের তালিকা।",
         "প্রমোশন ও রেফারেল: পণ্য বিজ্ঞাপনের অনুরোধ, ফিচার্ড-স্টোর অনুরোধ এবং রেফারেল / কনটেন্ট-ক্রিয়েটর পার্টনার হতে আবেদন করলে আপনার নাম, ফোন নম্বর, সোশ্যাল প্ল্যাটফর্ম, প্রোফাইল লিংক, ফলোয়ার সংখ্যা ও বার্তা।",
@@ -175,7 +174,6 @@ export const PRIVACY_POLICY: LegalDocument = {
         "মার্কেটপ্লেস চালাতে: তালিকা দেখানো (পাইকারি/খুচরা ফিল্টারসহ), ক্রেতাদের জন্য সার্ভিস চার্জসহ মূল্য হিসাব ও প্রদর্শন (বর্তমানে পাইকারি সেলারের বেস মূল্যে ১০% এবং খুচরা সেলারের বেস মূল্যে ১৫%), অর্ডার প্রক্রিয়া করা, সংশ্লিষ্টদের অর্ডারের ঘটনা জানানো এবং মূল্য ও সার্ভিস চার্জের রেকর্ড রাখা।",
         "চ্যাট, নোটিফিকেশন (পুশ ও ইন-অ্যাপ), সাপোর্ট, রিভিউ, ব্লক ও সমস্যা রিপোর্টের সুবিধা দিতে।",
         "আপনি যে ঐচ্ছিক প্রমোশন (বিজ্ঞাপন, ফিচার্ড স্টোর) ও রেফারেল পার্টনারশিপে যোগ দেন তা প্রক্রিয়া করতে — রেফারেল পার্টনারদের তাদের কোডে যোগ দেওয়া ব্যক্তিদের একটি সীমিত সারসংক্ষেপ দেখানোসহ।",
-        "অতিথি হিসেবে অর্ডার করলে SMS-এ আপনার ফোন নম্বর নিশ্চিত করতে এবং এই সুবিধার অপব্যবহার ঠেকাতে।",
         "আপনাকে সার্ভিস বার্তা (অর্ডার, অ্যাকাউন্ট, নীতির পরিবর্তন) এবং যেখানে অনুমোদিত সেখানে ইমেইলে ঘোষণা পাঠাতে। প্রতিটি ঘোষণা-ইমেইলে আনসাবস্ক্রাইব লিংক থাকে।",
         "প্ল্যাটফর্ম নিরাপদ রাখতে, জালিয়াতি ও অপব্যবহার ঠেকাতে, সমস্যা সারাতে, পারফরম্যান্স ভালো করতে এবং আইন মানতে।",
       ],
@@ -183,10 +181,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: "৫. আপনার তথ্য কারা দেখতে পারে",
       paragraphs: [
-        "প্রকাশ্য তথ্য: সেলারের স্টোর পেজ অ্যাকাউন্ট ছাড়াও যে কেউ দেখতে পারে। সেখানে স্টোরের নাম, ছবি, সেলারের নাম, জেলা, উপজেলা ও দোকানের ঠিকানা এবং তালিকাভুক্ত পণ্য থাকে। রিভিউয়ে রিভিউদাতার নাম ও ছবি, রেটিং, মন্তব্য এবং রিভিউয়ের ছবি দেখা যায়।",
+        "প্রকাশ্য তথ্য: সেলারের স্টোর পেজ অ্যাকাউন্ট ছাড়াও যে কেউ দেখতে পারে। সেখানে স্টোরের নাম, ছবি, সেলারের নাম, জেলা, উপজেলা ও দোকানের ঠিকানা এবং তালিকাভুক্ত পণ্য থাকে। সাধারণ ব্যবহারকারীর কোনো স্টোর পেজ নেই: অন্যরা শুধু তার নাম ও ছবি দেখতে পায়, ঠিকানা কখনো নয়। রিভিউয়ে রিভিউদাতার নাম ও ছবি, রেটিং, মন্তব্য এবং রিভিউয়ের ছবি দেখা যায়।",
         "ক্রেতা ও সেলারের মধ্যে: আপনি অর্ডার করলে সেলার তা পূরণ করতে আপনার নাম, ফোন নম্বর, ইমেইল (দিলে) ও ডেলিভারি ঠিকানা দেখতে পান। আপনি সেই অর্ডারের জন্য সেলারের স্টোরের তথ্য ও যোগাযোগের নম্বর দেখতে পান।",
         "রেফারেল পার্টনার: আপনি রেফারেল কোড দিয়ে নিবন্ধন করলে সেই পার্টনার আপনার প্রদর্শন-নাম (দোকানের নাম বা নাম), অ্যাকাউন্টের ধরন ও যোগ দেওয়ার তারিখসহ একটি সারসংক্ষেপ দেখতে পান। আপনার ফোন, ইমেইল বা ঠিকানা তারা দেখেন না।",
-        "আমাদের নির্দেশে যে সেবা প্রদানকারীরা তথ্য প্রক্রিয়া করে: Supabase (ডাটাবেস, সাইন-ইন ও ফাইল স্টোরেজ), Resend (ইমেইল পাঠানো), Expo-র পুশ নোটিফিকেশন সার্ভিস এবং তার সাথে Google (অ্যান্ড্রয়েড) ও Apple (আইওএস)-এর নোটিফিকেশন ব্যবস্থা, ওয়েবসাইটের অতিথি অর্ডারের SMS কোড পাঠানোর একটি প্রদানকারী, Google Play (অ্যাপ আপডেট যাচাই) এবং আমাদের হোস্টিং প্রদানকারী। সাপোর্ট দিতে ও প্ল্যাটফর্ম মডারেট করতে আমাদের টিম অভ্যন্তরীণ অ্যাডমিন টুলে অ্যাকাউন্ট, অর্ডার, রিপোর্ট ও সাপোর্টের তথ্য দেখতে পারে।",
+        "আমাদের নির্দেশে যে সেবা প্রদানকারীরা তথ্য প্রক্রিয়া করে: Supabase (ডাটাবেস, সাইন-ইন ও ফাইল স্টোরেজ), Resend (ইমেইল পাঠানো), Expo-র পুশ নোটিফিকেশন সার্ভিস এবং তার সাথে Google (অ্যান্ড্রয়েড) ও Apple (আইওএস)-এর নোটিফিকেশন ব্যবস্থা, Google Play (অ্যাপ আপডেট যাচাই) এবং আমাদের হোস্টিং প্রদানকারী। সাপোর্ট দিতে ও প্ল্যাটফর্ম মডারেট করতে আমাদের টিম অভ্যন্তরীণ অ্যাডমিন টুলে অ্যাকাউন্ট, অর্ডার, রিপোর্ট ও সাপোর্টের তথ্য দেখতে পারে।",
         "অন্যান্য: আইনে বাধ্য হলে সরকারি কর্তৃপক্ষ এবং গোপনীয়তার শর্তে পেশাদার উপদেষ্টা।",
         "আমরা আপনার ব্যক্তিগত তথ্য বিক্রি করি না এবং বিজ্ঞাপনদাতাদের সাথে শেয়ার করি না।",
       ],
@@ -202,7 +200,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       title: "৭. কতদিন তথ্য রাখি",
       paragraphs: [
         "আপনার অ্যাকাউন্ট সক্রিয় থাকাকালীন এবং তারপর আইনি, হিসাব, বিরোধ ও নিরাপত্তার প্রয়োজনে যতটুকু দরকার ততদিন অ্যাকাউন্ট ও লেনদেনের তথ্য রাখি। অর্ডারের মূল্য ও সার্ভিস চার্জের রেকর্ড অর্ডার রেকর্ডের অংশ হিসেবে থাকে।",
-        "এককালীন SMS কোড স্বল্পস্থায়ী; মেয়াদ শেষের অল্প পরেই তা মুছে যায় বা অকার্যকর হয়। আপনি সাইন আউট করলে বা কোনো ডিভাইস নোটিফিকেশন নেওয়া বন্ধ করলে পুশ টোকেন বন্ধ করে দেওয়া হয়। আপনি ইমেইল আনসাবস্ক্রাইব করলে আপনাকে আর ইমেইল না পাঠাতে আপনার ঠিকানা একটি “ইমেইল পাঠানো যাবে না” তালিকায় রাখি।",
+        "আপনি সাইন আউট করলে বা কোনো ডিভাইস নোটিফিকেশন নেওয়া বন্ধ করলে পুশ টোকেন বন্ধ করে দেওয়া হয়। আপনি ইমেইল আনসাবস্ক্রাইব করলে আপনাকে আর ইমেইল না পাঠাতে আপনার ঠিকানা একটি “ইমেইল পাঠানো যাবে না” তালিকায় রাখি।",
         "আপনি অ্যাকাউন্ট মুছে ফেলার অনুরোধ করতে পারেন (ধারা ৯ দেখুন)। আইন বা বৈধ প্রয়োজন (যেমন বিরোধ বা জালিয়াতি প্রতিরোধ) থাকলে কিছু তথ্য রাখতে হতে পারে এবং কিছু তথ্য সীমিত সময়ের জন্য ব্যাকআপে থাকতে পারে।",
       ],
     },
@@ -256,7 +254,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "1. Agreement",
       paragraphs: [
-        `These Terms & Conditions (“Terms”) govern your use of the ${LEGAL_COMPANY} marketplace available through our Android app and website (the “Platform”). By creating an account, placing an order (including an order without an account), or otherwise using the Platform, you agree to these Terms and our Privacy Policy.`,
+        `These Terms & Conditions (“Terms”) govern your use of the ${LEGAL_COMPANY} marketplace available through our Android app and website (the “Platform”). By creating an account, placing an order, or otherwise using the Platform, you agree to these Terms and our Privacy Policy.`,
         "If you do not agree, do not use the Platform.",
       ],
     },
@@ -270,10 +268,10 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "3. Eligibility and accounts",
       paragraphs: [
-        "You must be at least 18 and able to enter a binding contract under the laws of Bangladesh. You must give accurate registration and store information and keep it up to date.",
+        "You must be at least 18 and able to enter a binding contract under the laws of Bangladesh. You must give accurate registration information (and, for seller accounts, store information) and keep it up to date.",
         "You are responsible for keeping your login details safe and for activity under your account. Tell us promptly about any unauthorised use.",
-        "Account types: wholesale and retail seller accounts may list products. New wholesale accounts start as restricted and can sell only after we approve them. Wholesale sellers can manage incoming sales orders. Any signed-in account may place orders unless it is frozen.",
-        "Ordering without an account: where we offer it on the website, you may place an order by confirming your mobile number with a one-time SMS code. You must use your own number, give accurate details, and keep the code private. The same Terms apply to guest orders. Misrepresenting your account type, identity, or business details breaches these Terms.",
+        "Account types: there are three — general, retail and wholesale. General users can buy, message sellers and leave reviews but cannot list products; they can ask us through Support to switch to a seller account, and we decide whether to approve it. Wholesale and retail seller accounts may list products. New wholesale accounts start as restricted and can sell only after we approve them. Sellers can manage incoming sales orders. Any signed-in account may place orders unless it is frozen.",
+        "You need an account to place an order, on both the app and the website; ordering without an account is not available. Misrepresenting your account type, identity, or business details breaches these Terms.",
       ],
     },
     {
@@ -289,8 +287,8 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "5. Orders, cancellations, and reviews",
       paragraphs: [
-        "Placing an order sends a request to the seller through the Platform. Order statuses (pending, processing, shipped, completed, cancelled, or hold) are updated through the Platform by the seller and by the cancellation flow below.",
-        "A seller may ask to cancel an order; the order is cancelled only if the buyer accepts. If the buyer declines, the order is put on hold. We may step in for safety, fraud, or abuse, but we are not required to resolve every commercial dispute.",
+        "Placing an order sends a request to the seller through the Platform. Order statuses (pending, processing, shipped, completed, or cancelled) are updated through the Platform. Sellers arrange delivery themselves and may contact the buyer by phone to confirm the order and address.",
+        "A buyer may cancel an order in the Platform while it is pending or being processed. A seller may cancel an order at any time before it is completed. The other party is notified when an order is cancelled. Once a parcel has been sent, the buyer should contact the seller. We may step in for safety, fraud, or abuse, but we are not required to resolve every commercial dispute.",
         "After an order is completed, the buyer may leave one review with a rating, comment, and photos. Reviews must be honest and respectful, and they show your name and photo publicly. We may remove reviews that break these Terms.",
       ],
     },
@@ -319,7 +317,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "9. Prohibited conduct",
       paragraphs: [
-        "You must not: break the law; list prohibited or counterfeit goods; infringe intellectual property; scrape or attack the Platform; bypass security or access controls; use another person’s phone number or identity to order; misuse the SMS verification; manipulate prices, stock, reviews, or rankings dishonestly; harass others; create fake accounts; or use the Platform to help carry out fraud.",
+        "You must not: break the law; list prohibited or counterfeit goods; infringe intellectual property; scrape or attack the Platform; bypass security or access controls; use another person’s phone number or identity to order; manipulate prices, stock, reviews, or rankings dishonestly; harass others; create fake accounts; or use the Platform to help carry out fraud.",
       ],
     },
     {
@@ -380,7 +378,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "১. চুক্তি",
       paragraphs: [
-        `এই শর্তাবলী (“শর্তাবলী”) আমাদের অ্যান্ড্রয়েড অ্যাপ ও ওয়েবসাইটের মাধ্যমে উপলব্ধ ${LEGAL_COMPANY} মার্কেটপ্লেস (“প্ল্যাটফর্ম”) ব্যবহার নিয়ন্ত্রণ করে। অ্যাকাউন্ট খুলে, অর্ডার করে (অ্যাকাউন্ট ছাড়া অর্ডারসহ) বা অন্যভাবে প্ল্যাটফর্ম ব্যবহার করে আপনি এই শর্তাবলী ও আমাদের প্রাইভেসি পলিসিতে সম্মত হন।`,
+        `এই শর্তাবলী (“শর্তাবলী”) আমাদের অ্যান্ড্রয়েড অ্যাপ ও ওয়েবসাইটের মাধ্যমে উপলব্ধ ${LEGAL_COMPANY} মার্কেটপ্লেস (“প্ল্যাটফর্ম”) ব্যবহার নিয়ন্ত্রণ করে। অ্যাকাউন্ট খুলে, অর্ডার করে বা অন্যভাবে প্ল্যাটফর্ম ব্যবহার করে আপনি এই শর্তাবলী ও আমাদের প্রাইভেসি পলিসিতে সম্মত হন।`,
         "আপনি সম্মত না হলে প্ল্যাটফর্ম ব্যবহার করবেন না।",
       ],
     },
@@ -394,10 +392,10 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "৩. যোগ্যতা ও অ্যাকাউন্ট",
       paragraphs: [
-        "আপনার বয়স কমপক্ষে ১৮ হতে হবে এবং বাংলাদেশের আইনে বাধ্যতামূলক চুক্তি করার সামর্থ্য থাকতে হবে। নিবন্ধন ও দোকানের সঠিক তথ্য দিতে হবে এবং তা হালনাগাদ রাখতে হবে।",
+        "আপনার বয়স কমপক্ষে ১৮ হতে হবে এবং বাংলাদেশের আইনে বাধ্যতামূলক চুক্তি করার সামর্থ্য থাকতে হবে। নিবন্ধনের সঠিক তথ্য (এবং সেলার অ্যাকাউন্টের ক্ষেত্রে দোকানের তথ্য) দিতে হবে এবং তা হালনাগাদ রাখতে হবে।",
         "লগইন তথ্য নিরাপদ রাখার এবং আপনার অ্যাকাউন্টের সব কার্যক্রমের দায় আপনার। অননুমোদিত ব্যবহার হলে দ্রুত আমাদের জানান।",
-        "অ্যাকাউন্টের ধরন: পাইকারি ও খুচরা — দুই ধরনের সেলার অ্যাকাউন্টই পণ্য তালিকাভুক্ত করতে পারে। নতুন পাইকারি অ্যাকাউন্ট restricted অবস্থায় শুরু হয় এবং আমরা অনুমোদন দিলেই বিক্রি করতে পারে। পাইকারি সেলাররা আসা সেলস অর্ডার ম্যানেজ করতে পারেন। সাইন ইন করা যেকোনো অ্যাকাউন্ট অর্ডার করতে পারে, ফ্রিজ করা না থাকলে।",
-        "অ্যাকাউন্ট ছাড়া অর্ডার: ওয়েবসাইটে আমরা যেখানে এটি দিই, সেখানে এককালীন SMS কোড দিয়ে মোবাইল নম্বর নিশ্চিত করে অর্ডার করা যায়। আপনাকে নিজের নম্বর ব্যবহার করতে, সঠিক তথ্য দিতে এবং কোড গোপন রাখতে হবে। অতিথি অর্ডারেও একই শর্তাবলী প্রযোজ্য। অ্যাকাউন্টের ধরন, পরিচয় বা ব্যবসার তথ্য ভুলভাবে উপস্থাপন করা এই শর্তাবলী ভঙ্গ।",
+        "অ্যাকাউন্টের ধরন তিনটি: সাধারণ, খুচরা ও পাইকারি। সাধারণ ব্যবহারকারীরা পণ্য কিনতে, সেলারদের মেসেজ করতে ও রিভিউ দিতে পারেন, কিন্তু পণ্য তালিকাভুক্ত করতে পারেন না; সেলার অ্যাকাউন্টে যেতে চাইলে সাপোর্টের মাধ্যমে আবেদন করতে পারেন, এবং অনুমোদন দেওয়া হবে কি না তা আমরা ঠিক করি। পাইকারি ও খুচরা — দুই ধরনের সেলার অ্যাকাউন্টই পণ্য তালিকাভুক্ত করতে পারে। নতুন পাইকারি অ্যাকাউন্ট restricted অবস্থায় শুরু হয় এবং আমরা অনুমোদন দিলেই বিক্রি করতে পারে। সেলাররা আসা সেলস অর্ডার ম্যানেজ করতে পারেন। সাইন ইন করা যেকোনো অ্যাকাউন্ট অর্ডার করতে পারে, ফ্রিজ করা না থাকলে।",
+        "অ্যাপ ও ওয়েবসাইট — দুই জায়গাতেই অর্ডার করতে অ্যাকাউন্ট লাগে; অ্যাকাউন্ট ছাড়া অর্ডার করা যায় না। অ্যাকাউন্টের ধরন, পরিচয় বা ব্যবসার তথ্য ভুলভাবে উপস্থাপন করা এই শর্তাবলী ভঙ্গ।",
       ],
     },
     {
@@ -413,8 +411,8 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "৫. অর্ডার, বাতিল ও রিভিউ",
       paragraphs: [
-        "অর্ডার করলে প্ল্যাটফর্মের মাধ্যমে সেলারের কাছে অনুরোধ যায়। অর্ডারের স্ট্যাটাস (pending, processing, shipped, completed, cancelled বা hold) সেলার এবং নিচের বাতিলের প্রক্রিয়ার মাধ্যমে প্ল্যাটফর্মে হালনাগাদ হয়।",
-        "সেলার অর্ডার বাতিলের অনুরোধ করতে পারেন; ক্রেতা রাজি হলেই অর্ডার বাতিল হয়। ক্রেতা রাজি না হলে অর্ডার হোল্ডে যায়। নিরাপত্তা, জালিয়াতি বা অপব্যবহারের ক্ষেত্রে আমরা হস্তক্ষেপ করতে পারি, কিন্তু প্রতিটি বাণিজ্যিক বিরোধ মেটানো আমাদের বাধ্যবাধকতা নয়।",
+        "অর্ডার করলে প্ল্যাটফর্মের মাধ্যমে সেলারের কাছে অনুরোধ যায়। অর্ডারের স্ট্যাটাস (pending, processing, shipped, completed বা cancelled) প্ল্যাটফর্মে হালনাগাদ হয়। সেলার নিজেই ডেলিভারির ব্যবস্থা করেন এবং অর্ডার ও ঠিকানা নিশ্চিত করতে ক্রেতাকে ফোন করতে পারেন।",
+        "অর্ডার pending বা processing অবস্থায় থাকলে ক্রেতা প্ল্যাটফর্মে অর্ডার বাতিল করতে পারেন। অর্ডার সম্পন্ন হওয়ার আগে যেকোনো সময় সেলার অর্ডার বাতিল করতে পারেন। অর্ডার বাতিল হলে অন্য পক্ষকে জানানো হয়। পার্সেল পাঠানো হয়ে গেলে ক্রেতাকে সেলারের সাথে যোগাযোগ করতে হবে। নিরাপত্তা, জালিয়াতি বা অপব্যবহারের ক্ষেত্রে আমরা হস্তক্ষেপ করতে পারি, কিন্তু প্রতিটি বাণিজ্যিক বিরোধ মেটানো আমাদের বাধ্যবাধকতা নয়।",
         "অর্ডার সম্পন্ন হলে ক্রেতা রেটিং, মন্তব্য ও ছবিসহ একটি রিভিউ দিতে পারেন। রিভিউ সৎ ও ভদ্র হতে হবে এবং তাতে আপনার নাম ও ছবি প্রকাশ্যে দেখা যায়। শর্তাবলী ভঙ্গ করলে আমরা রিভিউ সরাতে পারি।",
       ],
     },
@@ -443,7 +441,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: "৯. নিষিদ্ধ আচরণ",
       paragraphs: [
-        "আপনি যা করতে পারবেন না: আইন ভঙ্গ করা; নিষিদ্ধ বা নকল পণ্য তালিকাভুক্ত করা; বুদ্ধিবৃত্তিক সম্পত্তি লঙ্ঘন করা; প্ল্যাটফর্ম স্ক্র্যাপ বা আক্রমণ করা; নিরাপত্তা বা অ্যাক্সেস নিয়ন্ত্রণ এড়ানো; অর্ডারে অন্যের ফোন নম্বর বা পরিচয় ব্যবহার করা; SMS ভেরিফিকেশনের অপব্যবহার করা; অসততার সাথে মূল্য, স্টক, রিভিউ বা র‍্যাঙ্কিং কারসাজি করা; অন্যকে হয়রানি করা; ভুয়া অ্যাকাউন্ট খোলা; বা জালিয়াতিতে সহায়তায় প্ল্যাটফর্ম ব্যবহার করা।",
+        "আপনি যা করতে পারবেন না: আইন ভঙ্গ করা; নিষিদ্ধ বা নকল পণ্য তালিকাভুক্ত করা; বুদ্ধিবৃত্তিক সম্পত্তি লঙ্ঘন করা; প্ল্যাটফর্ম স্ক্র্যাপ বা আক্রমণ করা; নিরাপত্তা বা অ্যাক্সেস নিয়ন্ত্রণ এড়ানো; অর্ডারে অন্যের ফোন নম্বর বা পরিচয় ব্যবহার করা; অসততার সাথে মূল্য, স্টক, রিভিউ বা র‍্যাঙ্কিং কারসাজি করা; অন্যকে হয়রানি করা; ভুয়া অ্যাকাউন্ট খোলা; বা জালিয়াতিতে সহায়তায় প্ল্যাটফর্ম ব্যবহার করা।",
       ],
     },
     {

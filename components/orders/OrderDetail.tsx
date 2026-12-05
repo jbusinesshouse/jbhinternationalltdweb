@@ -2,8 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  CANCELLED_BY_LABEL,
+  CancelReasonField,
+  useCancelReason,
+} from "@/components/orders/CancelReasonField";
 import { Card, PageHeader, StatusBadge } from "@/components/ui/PageElements";
 import { apiRequest } from "@/lib/api";
 import { calcOrderItemCount, calcOrderTotal, formatBdt, formatDate } from "@/lib/utils";
@@ -14,24 +20,55 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   const [seller, setSeller] = useState<any>(null);
   const [shipment, setShipment] = useState<PublicShipment | null>(null);
   const [loading, setLoading] = useState(true);
+  const [canCancel, setCanCancel] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const cancelReason = useCancelReason();
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiRequest<{
+        order: any;
+        seller: any;
+        shipment?: PublicShipment | null;
+        can_cancel?: boolean;
+      }>(`/orders/${orderId}`, { auth: true });
+      setOrder(res.order);
+      setSeller(res.seller);
+      setShipment(res.shipment ?? null);
+      setCanCancel(Boolean(res.can_cancel));
+    } catch {
+      setOrder(null);
+    }
+    setLoading(false);
+  }, [orderId]);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await apiRequest<{ order: any; seller: any; shipment?: PublicShipment | null }>(
-          `/orders/${orderId}`,
-          { auth: true }
-        );
-        setOrder(res.order);
-        setSeller(res.seller);
-        setShipment(res.shipment ?? null);
-      } catch {
-        setOrder(null);
-      }
-      setLoading(false);
-    };
     load();
-  }, [orderId]);
+  }, [load]);
+
+  const confirmCancel = async () => {
+    setCancelling(true);
+    try {
+      const reason = cancelReason.reason();
+      await apiRequest(`/orders/${orderId}/cancel`, {
+        method: "POST",
+        auth: true,
+        body: reason ? { reason } : {},
+      });
+      setMessage({ type: "success", text: "আপনার অর্ডার বাতিল করা হয়েছে। সেলারকে জানানো হয়েছে।" });
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : "অর্ডার বাতিল করা যায়নি। আবার চেষ্টা করুন।",
+      });
+    }
+    setCancelling(false);
+    setCancelOpen(false);
+    cancelReason.reset();
+    void load();
+  };
 
   if (loading) return <p className="text-muted">লোড হচ্ছে...</p>;
   if (!order) return <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-white px-6 py-14 text-center">
@@ -46,8 +83,20 @@ export function OrderDetail({ orderId }: { orderId: string }) {
     product?.product_images?.find((i: any) => i.is_main)?.image_url ??
     product?.product_images?.[0]?.image_url;
 
+  const status = order.status?.toLowerCase();
+
   return (
     <div>
+      {message && (
+        <div
+          role="status"
+          className={`mb-4 rounded-xl px-4 py-3 text-sm font-semibold ${
+            message.type === "success" ? "bg-teal-soft text-teal" : "bg-[#FEECEC] text-[#B42318]"
+          }`}
+        >
+          {message.text}
+        </div>
+      )}
       <PageHeader
         title="অর্ডারের বিবরণ"
         action={
@@ -78,6 +127,28 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 {calcOrderItemCount(order.order_items).toLocaleString("bn-BD")} পিস ·{" "}
                 {formatDate(order.created_at)}
               </p>
+              {status === "cancelled" && order.cancelled_by && (
+                <p className="mt-2 text-sm text-[#B42318]">
+                  বাতিল করেছেন: {CANCELLED_BY_LABEL[order.cancelled_by] ?? order.cancelled_by}
+                  {order.cancel_reason && (
+                    <span className="block text-muted">কারণ: {order.cancel_reason}</span>
+                  )}
+                </p>
+              )}
+              {status === "shipped" && !canCancel && (
+                <p className="mt-2 text-sm text-muted">
+                  পার্সেল পাঠানো হয়েছে। কোনো সমস্যা হলে সেলারকে কল করুন।
+                </p>
+              )}
+              {canCancel && (
+                <button
+                  type="button"
+                  onClick={() => setCancelOpen(true)}
+                  className="mt-3 rounded-xl border-2 border-[#B42318] px-4 py-2 text-sm font-bold text-[#B42318] transition-colors hover:bg-[#FEECEC]"
+                >
+                  অর্ডার বাতিল করুন
+                </button>
+              )}
             </div>
           </div>
         </Card>
@@ -146,6 +217,31 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <Button href={`/review/${order.id}`} size="lg">রিভিউ দিন</Button>
         )}
       </div>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        title="অর্ডার বাতিল করবেন?"
+        description="অর্ডারটি সাথে সাথে বাতিল হবে এবং সেলারকে জানানো হবে।"
+        confirmLabel="বাতিল করুন"
+        cancelLabel="ফিরে যান"
+        variant="danger"
+        loading={cancelling}
+        onConfirm={confirmCancel}
+        onCancel={() => {
+          if (cancelling) return;
+          setCancelOpen(false);
+          cancelReason.reset();
+        }}
+      >
+        <CancelReasonField
+          role="buyer"
+          selected={cancelReason.selected}
+          note={cancelReason.note}
+          onSelect={cancelReason.setSelected}
+          onNote={cancelReason.setNote}
+          disabled={cancelling}
+        />
+      </ConfirmDialog>
     </div>
   );
 }

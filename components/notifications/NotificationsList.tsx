@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageElements";
-import { UserProfile } from "@/lib/auth";
 import { apiRequest } from "@/lib/api";
+import { notificationHref } from "@/lib/notificationRoutes";
 import { formatDate } from "@/lib/utils";
 
-export function NotificationsList({ profile }: { profile: UserProfile }) {
+export function NotificationsList() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [actingId, setActingId] = useState<string | null>(null);
 
   const load = async () => {
     try {
@@ -35,27 +33,6 @@ export function NotificationsList({ profile }: { profile: UserProfile }) {
       void load();
     }
   };
-
-  const handleCancelAction = async (item: any, decision: "accept" | "reject") => {
-    if (!item.order_id || item.action_completed) return;
-    setActingId(item.id);
-    try {
-      await apiRequest(`/orders/${item.order_id}/cancel-response`, {
-        method: "POST",
-        auth: true,
-        body: { accept: decision === "accept", notificationId: item.id },
-      });
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "অর্ডার আপডেট করা যায়নি।");
-    }
-    setActingId(null);
-    void load();
-  };
-
-  const getOrderLink = (orderId: string) =>
-    profile.store_type === "wholesale"
-      ? `/sales/${orderId}`
-      : `/orders/${orderId}`;
 
   return (
     <div>
@@ -91,34 +68,18 @@ export function NotificationsList({ profile }: { profile: UserProfile }) {
                   </button>
                 )}
               </div>
-              {item.type === "order_cancel_request" &&
-                !item.action_completed && (
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      size="sm"
-                      disabled={actingId === item.id}
-                      onClick={() => handleCancelAction(item, "accept")}
-                    >
-                      বাতিল মেনে নিন
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={actingId === item.id}
-                      onClick={() => handleCancelAction(item, "reject")}
-                    >
-                      বাতিল চাই না
-                    </Button>
-                  </div>
-                )}
-              {item.order_id && (
-                <Link
-                  href={getOrderLink(item.order_id)}
-                  className="mt-3 inline-block text-sm text-primary-strong hover:underline"
-                >
-                  অর্ডার দেখুন →
-                </Link>
-              )}
+              {(() => {
+                const link = notificationHref(item);
+                return link ? (
+                  <Link
+                    href={link.href}
+                    onClick={() => !item.is_read && markRead(item.id)}
+                    className="mt-3 inline-block text-sm text-primary-strong hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                ) : null;
+              })()}
             </Card>
           ))}
         </div>

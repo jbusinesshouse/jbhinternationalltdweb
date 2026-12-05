@@ -8,6 +8,11 @@ import { Card, PageHeader, StatusBadge } from "@/components/ui/PageElements";
 import { apiRequest } from "@/lib/api";
 import { calcOrderItemCount, calcOrderTotal, formatBdt, formatDate } from "@/lib/utils";
 import { PublicShipment, SHIPMENT_STATUS_LABEL } from "@/lib/courier";
+import {
+  CANCELLED_BY_LABEL,
+  CancelReasonField,
+  useCancelReason,
+} from "@/components/orders/CancelReasonField";
 
 const STATUS_FLOW = ["pending", "processing", "shipped", "completed"] as const;
 
@@ -18,19 +23,22 @@ const STEP_LABEL: Record<string, string> = {
   completed: "সম্পন্ন",
 };
 
-type StatusOption = {
-  key: string;
-  label: string;
-  desc: string;
-  danger?: boolean;
+/** Next step the seller can take (matches the backend's SELLER_TRANSITIONS). */
+const NEXT_STEP: Record<string, { status: string; label: string; desc: string }> = {
+  pending: { status: "processing", label: "অর্ডার গ্রহণ করুন", desc: "ক্রেতাকে জানানো হবে যে আপনি অর্ডার প্রস্তুত করছেন।" },
+  hold: { status: "processing", label: "অর্ডার গ্রহণ করুন", desc: "ক্রেতাকে জানানো হবে যে আপনি অর্ডার প্রস্তুত করছেন।" },
+  processing: { status: "shipped", label: "পার্সেল পাঠিয়েছি", desc: "ক্রেতাকে জানানো হবে যে পার্সেল পথে আছে।" },
+  shipped: { status: "completed", label: "ডেলিভারি সম্পন্ন ও টাকা পেয়েছি", desc: "ক্রেতা পার্সেল পেয়েছেন এবং টাকা পরিশোধ করেছেন।" },
 };
 
-const STATUS_OPTIONS: StatusOption[] = [
-  { key: "processing", label: "প্রসেসিং", desc: "অর্ডার প্রস্তুত করা হচ্ছে" },
-  { key: "shipped", label: "শিপড", desc: "অর্ডার পাঠিয়ে দেওয়া হয়েছে" },
-  { key: "completed", label: "সম্পন্ন", desc: "ক্রেতার কাছে অর্ডার পৌঁছেছে" },
-  { key: "cancelled", label: "বাতিল", desc: "ক্রেতার কাছে বাতিলের অনুরোধ পাঠান", danger: true },
-];
+/** Bangladesh number → digits for wa.me (e.g. 01712… → 8801712…). */
+function whatsappNumber(phone: string): string | null {
+  const digits = (phone || "").replace(/\D/g, "");
+  if (/^8801\d{9}$/.test(digits)) return digits;
+  if (/^01\d{9}$/.test(digits)) return `88${digits}`;
+  if (/^1\d{9}$/.test(digits)) return `880${digits}`;
+  return digits.length >= 10 ? digits : null;
+}
 
 type OrderItem = {
   quantity: number;
@@ -55,6 +63,8 @@ type Order = {
   delivery_method?: string | null;
   delivery_fee?: number | string | null;
   cod_amount?: number | string | null;
+  cancelled_by?: string | null;
+  cancel_reason?: string | null;
 };
 
 /** Courier owns shipped/completed while its parcel is active or delivered. */
@@ -102,7 +112,15 @@ function MapIcon() {
   );
 }
 
-function StatusTimeline({ status }: { status: string }) {
+function StatusTimeline({
+  status,
+  cancelledBy,
+  cancelReason,
+}: {
+  status: string;
+  cancelledBy?: string | null;
+  cancelReason?: string | null;
+}) {
   const current = status?.toLowerCase();
   const isCancelled = current === "cancelled";
   const isHold = current === "hold";
@@ -116,9 +134,17 @@ function StatusTimeline({ status }: { status: string }) {
             : "bg-[#FEECEC] text-[#B42318]"
         }`}
       >
-        {isHold
-          ? "অর্ডারটি হোল্ডে আছে। সমস্যার সমাধান না হওয়া পর্যন্ত স্ট্যাটাস বদলানো যাবে না।"
-          : "অর্ডারটি বাতিল করা হয়েছে।"}
+        {isHold ? (
+          "অর্ডারটি হোল্ডে আছে। অর্ডার গ্রহণ করে আবার চালু করতে পারেন, অথবা বাতিল করতে পারেন।"
+        ) : (
+          <>
+            অর্ডারটি বাতিল করা হয়েছে
+            {cancelledBy ? ` — ${CANCELLED_BY_LABEL[cancelledBy] ?? cancelledBy}` : ""}।
+            {cancelReason && (
+              <span className="mt-1 block font-normal">কারণ: {cancelReason}</span>
+            )}
+          </>
+        )}
       </div>
     );
   }
@@ -198,15 +224,20 @@ export function SalesDetail({ orderId }: { orderId: string }) {
   } | null>(null);
 
   const [shipment, setShipment] = useState<PublicShipment | null>(null);
+  const [canCancel, setCanCancel] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const cancelReason = useCancelReason();
 
   const load = async () => {
     try {
-      const res = await apiRequest<{ order: Order; shipment?: PublicShipment | null }>(
-        `/sales/${orderId}`,
-        { auth: true }
-      );
+      const res = await apiRequest<{
+        order: Order;
+        shipment?: PublicShipment | null;
+        can_cancel?: boolean;
+      }>(`/sales/${orderId}`, { auth: true });
       setOrder(res.order);
       setShipment(res.shipment ?? null);
+      setCanCancel(Boolean(res.can_cancel));
     } catch {
       setOrder(null);
     }
@@ -222,40 +253,23 @@ export function SalesDetail({ orderId }: { orderId: string }) {
     setTimeout(() => setMessage(null), 5000);
   };
 
-  const askUpdateStatus = (status: string) => {
-    if (!order || order.status?.toLowerCase() === "hold") return;
-    if (order.status?.toLowerCase() === status) return;
-    setPendingStatus(status);
-  };
-
   const confirmUpdate = async () => {
     if (!order || !pendingStatus) return;
     const oldStatus = order.status;
-    const isCancelRequest = pendingStatus === "cancelled";
+    const next = pendingStatus;
     setUpdating(true);
-    if (!isCancelRequest) {
-      setOrder((prev) => (prev ? { ...prev, status: pendingStatus } : prev));
-    }
+    setOrder((prev) => (prev ? { ...prev, status: next } : prev));
 
     try {
-      // The API handles side effects: cancel = ask the buyer, completed = review request.
+      // The API handles side effects (buyer notice, review request on completed).
       await apiRequest(`/sales/${order.id}/status`, {
         method: "PATCH",
         auth: true,
-        body: { status: pendingStatus },
+        body: { status: next },
       });
-      showMessage(
-        "success",
-        isCancelRequest
-          ? "ক্রেতার কাছে বাতিলের অনুরোধ পাঠানো হয়েছে।"
-          : `স্ট্যাটাস আপডেট হয়েছে: ${STEP_LABEL[pendingStatus] ?? pendingStatus}।`
-      );
-      // Courier order accepted → pick up the new shipment details.
-      if (order.delivery_method === "pathao") void load();
+      showMessage("success", `স্ট্যাটাস আপডেট হয়েছে: ${STEP_LABEL[next] ?? next}।`);
     } catch (err) {
-      if (!isCancelRequest) {
-        setOrder((prev) => (prev ? { ...prev, status: oldStatus } : prev));
-      }
+      setOrder((prev) => (prev ? { ...prev, status: oldStatus } : prev));
       showMessage(
         "error",
         err instanceof Error ? err.message : "স্ট্যাটাস আপডেট করা যায়নি। আবার চেষ্টা করুন।"
@@ -264,6 +278,30 @@ export function SalesDetail({ orderId }: { orderId: string }) {
 
     setUpdating(false);
     setPendingStatus(null);
+    void load();
+  };
+
+  const confirmCancel = async () => {
+    if (!order) return;
+    setUpdating(true);
+    try {
+      const reason = cancelReason.reason();
+      await apiRequest(`/sales/${order.id}/status`, {
+        method: "PATCH",
+        auth: true,
+        body: reason ? { status: "cancelled", reason } : { status: "cancelled" },
+      });
+      showMessage("success", "অর্ডারটি বাতিল হয়েছে। ক্রেতাকে জানানো হয়েছে।");
+    } catch (err) {
+      showMessage(
+        "error",
+        err instanceof Error ? err.message : "অর্ডার বাতিল করা যায়নি। আবার চেষ্টা করুন।"
+      );
+    }
+    setUpdating(false);
+    setCancelOpen(false);
+    cancelReason.reset();
+    void load();
   };
 
   if (loading) return <DetailSkeleton />;
@@ -278,17 +316,23 @@ export function SalesDetail({ orderId }: { orderId: string }) {
     );
   }
 
-  const isHold = order.status?.toLowerCase() === "hold";
+  const status = order.status?.toLowerCase();
+  const isOpen = status !== "cancelled" && status !== "completed";
   const total = calcOrderTotal(order.order_items);
   const itemCount = calcOrderItemCount(order.order_items);
   const shortId = order.id.slice(0, 8).toUpperCase();
 
-  const pendingOption = STATUS_OPTIONS.find((o) => o.key === pendingStatus);
   const isCourierOrder = order.delivery_method === "pathao";
   const courierControlled = isCourierOrder && !!shipment && COURIER_CONTROLLED.has(shipment.status);
-  const visibleOptions = courierControlled
-    ? STATUS_OPTIONS.filter((o) => o.key !== "shipped" && o.key !== "completed")
-    : STATUS_OPTIONS;
+  // Courier-controlled orders get shipped/completed from Pathao, not the seller.
+  const nextStep =
+    NEXT_STEP[status] && !(courierControlled && NEXT_STEP[status].status !== "processing")
+      ? NEXT_STEP[status]
+      : null;
+  const pendingStep = nextStep && nextStep.status === pendingStatus ? nextStep : null;
+  const deliveryFee = Number(order.delivery_fee) || 0;
+  const amountToCollect = total + deliveryFee;
+  const waNumber = whatsappNumber(order.phone);
 
   return (
     <div>
@@ -389,7 +433,11 @@ export function SalesDetail({ orderId }: { orderId: string }) {
           <Card>
             <h3 className="font-extrabold text-foreground">অর্ডারের অবস্থা</h3>
             <div className="mt-4">
-              <StatusTimeline status={order.status} />
+              <StatusTimeline
+                status={order.status}
+                cancelledBy={order.cancelled_by}
+                cancelReason={order.cancel_reason}
+              />
             </div>
 
             {isCourierOrder && (
@@ -422,41 +470,41 @@ export function SalesDetail({ orderId }: { orderId: string }) {
               </div>
             )}
 
-            {!isHold && order.status?.toLowerCase() !== "cancelled" && (
+            {isOpen && (nextStep || canCancel) && (
               <div className="mt-6">
-                <p className="mb-3 text-sm text-muted">
-                  ক্রেতাকে জানাতে স্ট্যাটাস আপডেট করুন
-                </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {visibleOptions.map((opt) => {
-                    const isActive =
-                      order.status?.toLowerCase() === opt.key;
-                    return (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        disabled={updating || isActive}
-                        onClick={() => askUpdateStatus(opt.key)}
-                        className={`rounded-2xl border-2 p-3.5 text-left transition-colors ${
-                          isActive
-                            ? "border-primary bg-primary-soft"
-                            : opt.danger
-                              ? "border-border hover:border-[#B42318] hover:bg-[#FEECEC]"
-                              : "border-border hover:border-primary hover:bg-surface"
-                        } disabled:cursor-not-allowed disabled:opacity-60`}
-                      >
-                        <p
-                          className={`text-sm font-bold ${
-                            opt.danger ? "text-[#B42318]" : "text-foreground"
-                          }`}
-                        >
-                          {opt.label}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted">{opt.desc}</p>
-                      </button>
-                    );
-                  })}
+                <p className="mb-3 text-sm text-muted">পরের ধাপ</p>
+                <div className="flex flex-wrap gap-2">
+                  {nextStep && (
+                    <Button
+                      type="button"
+                      disabled={updating}
+                      onClick={() => setPendingStatus(nextStep.status)}
+                    >
+                      {nextStep.label}
+                    </Button>
+                  )}
+                  {canCancel && (
+                    <button
+                      type="button"
+                      disabled={updating}
+                      onClick={() => setCancelOpen(true)}
+                      className="rounded-xl border-2 border-[#B42318] px-4 py-2 text-sm font-bold text-[#B42318] transition-colors hover:bg-[#FEECEC] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      অর্ডার বাতিল
+                    </button>
+                  )}
                 </div>
+              </div>
+            )}
+
+            {isOpen && !isCourierOrder && (
+              <div className="mt-6 rounded-2xl border border-border bg-surface p-4 text-sm">
+                <p className="font-bold text-foreground">ডেলিভারি আপনি নিজেই করবেন</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
+                  <li>ক্রেতাকে কল করে অর্ডার ও ঠিকানা নিশ্চিত করুন, তারপর &quot;অর্ডার গ্রহণ করুন&quot; চাপুন।</li>
+                  <li>নিজে বা আপনার পছন্দের কুরিয়ারে পার্সেল পাঠিয়ে &quot;পার্সেল পাঠিয়েছি&quot; চাপুন।</li>
+                  <li>ক্রেতা পার্সেল পেয়ে টাকা দিলে &quot;ডেলিভারি সম্পন্ন&quot; চাপুন।</li>
+                </ol>
               </div>
             )}
           </Card>
@@ -487,6 +535,17 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                   {order.phone}
                 </a>
               )}
+              {order.phone && waNumber && (
+                <a
+                  href={`https://wa.me/${waNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm text-primary-strong hover:underline"
+                >
+                  <PhoneIcon />
+                  WhatsApp
+                </a>
+              )}
               {order.email && (
                 <a
                   href={`mailto:${order.email}`}
@@ -508,6 +567,17 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                 <p className="mt-1 text-muted">{order.delivery_address}</p>
               </div>
             </div>
+            {!isCourierOrder && isOpen && (
+              <div className="mt-4 rounded-xl bg-[#FFF7ED] p-3">
+                <p className="text-xs text-muted">ডেলিভারির সময় আদায় করুন</p>
+                <p className="text-xl font-extrabold text-[#C2410C]">{formatBdt(amountToCollect)}</p>
+                {deliveryFee > 0 && (
+                  <p className="text-xs text-muted">
+                    পণ্য {formatBdt(total)} + ডেলিভারি {formatBdt(deliveryFee)}
+                  </p>
+                )}
+              </div>
+            )}
           </Card>
 
           <Card className="bg-surface">
@@ -523,24 +593,38 @@ export function SalesDetail({ orderId }: { orderId: string }) {
 
       <ConfirmDialog
         open={pendingStatus !== null}
-        title={
-          pendingStatus === "cancelled"
-            ? "বাতিলের অনুরোধ পাঠান"
-            : `স্ট্যাটাস বদলে "${STEP_LABEL[pendingStatus ?? ""] ?? pendingStatus}" করবেন?`
-        }
-        description={
-          pendingStatus === "cancelled"
-            ? "ক্রেতার কাছে বাতিলের অনুরোধ যাবে। তিনি রাজি হলেই অর্ডার বাতিল হবে।"
-            : pendingOption?.desc
-        }
-        confirmLabel={
-          pendingStatus === "cancelled" ? "অনুরোধ পাঠান" : "স্ট্যাটাস আপডেট করুন"
-        }
-        variant={pendingStatus === "cancelled" ? "danger" : "default"}
+        title={`${pendingStep?.label ?? STEP_LABEL[pendingStatus ?? ""] ?? pendingStatus}?`}
+        description={pendingStep?.desc}
+        confirmLabel="নিশ্চিত করুন"
         loading={updating}
         onConfirm={confirmUpdate}
         onCancel={() => !updating && setPendingStatus(null)}
       />
+
+      <ConfirmDialog
+        open={cancelOpen}
+        title="অর্ডার বাতিল করবেন?"
+        description="অর্ডারটি সাথে সাথে বাতিল হবে এবং ক্রেতাকে জানানো হবে।"
+        confirmLabel="বাতিল করুন"
+        cancelLabel="ফিরে যান"
+        variant="danger"
+        loading={updating}
+        onConfirm={confirmCancel}
+        onCancel={() => {
+          if (updating) return;
+          setCancelOpen(false);
+          cancelReason.reset();
+        }}
+      >
+        <CancelReasonField
+          role="seller"
+          selected={cancelReason.selected}
+          note={cancelReason.note}
+          onSelect={cancelReason.setSelected}
+          onNote={cancelReason.setNote}
+          disabled={updating}
+        />
+      </ConfirmDialog>
     </div>
   );
 }

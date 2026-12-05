@@ -36,8 +36,6 @@ type ProductOrderActionsProps = {
   productVariants: ProductVariantOption[];
   userId: string | null;
   buyerProfile: Pick<UserProfile, "store_type" | "status"> | null;
-  /** False until an SMS provider is configured on the API. */
-  guestCheckoutEnabled: boolean;
 };
 
 function QuantityStepper({
@@ -109,7 +107,6 @@ export function ProductOrderActions({
   productVariants,
   userId,
   buyerProfile,
-  guestCheckoutEnabled,
 }: ProductOrderActionsProps) {
   const router = useRouter();
   const variants: ProductVariant[] = useMemo(
@@ -162,8 +159,8 @@ export function ProductOrderActions({
   const meetsMoq = totalQty >= product.moq;
   const canOrderSignedIn =
     !buyerProfileLoading && canPlaceOrders(buyerProfile);
-  /** Guests can checkout with SMS OTP (once enabled); signed-in users need a non-frozen account. */
-  const canOrder = userId ? canOrderSignedIn : guestCheckoutEnabled;
+  /** Ordering needs a signed-in, non-frozen account (no guest checkout). */
+  const canOrder = userId ? canOrderSignedIn : false;
   const orderBlockReason = buyerProfileLoading
     ? null
     : userId
@@ -218,7 +215,7 @@ export function ProductOrderActions({
 
   const shortBy = product.moq - totalQty;
   const checkoutLabel =
-    !userId && !guestCheckoutEnabled
+    !userId
       ? "সাইন ইন করে অর্ডার করুন"
       : userId && buyerProfile?.status === "freeze"
         ? "অ্যাকাউন্ট ফ্রিজ করা"
@@ -324,7 +321,7 @@ export function ProductOrderActions({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        {!userId && !guestCheckoutEnabled ? (
+        {!userId ? (
           <a
             href={`/sign-in?next=${encodeURIComponent(`/products/${product.id}`)}`}
             className="flex h-[54px] flex-[1_1_220px] items-center justify-center rounded-2xl bg-primary text-[17px] font-extrabold text-primary-ink hover:bg-primary-dark"
@@ -354,9 +351,6 @@ export function ProductOrderActions({
         </button>
       </div>
 
-      {!userId && guestCheckoutEnabled && (
-        <p className="text-sm text-muted">অ্যাকাউন্ট ছাড়াই অর্ডার করা যায় — চেকআউটে SMS কোড দিয়ে কনফার্ম করুন।</p>
-      )}
       {userId && orderBlockReason && <p className="text-sm font-semibold text-moq">{orderBlockReason}</p>}
     </div>
   );

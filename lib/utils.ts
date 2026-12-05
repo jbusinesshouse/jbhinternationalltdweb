@@ -1,3 +1,5 @@
+import { isAccountType, requiresStoreDetails } from "@/lib/accountType";
+
 export function isProfileComplete(profile: {
   full_name?: string | null;
   phone?: string | null;
@@ -7,12 +9,12 @@ export function isProfileComplete(profile: {
   district?: string | null;
   upazila?: string | null;
 } | null): boolean {
-  if (!profile) return false;
+  // Everyone needs name, phone and an account type; sellers also need store details.
+  if (!profile || !profile.full_name || !profile.phone) return false;
+  if (!isAccountType(profile.store_type)) return false;
+  if (!requiresStoreDetails(profile.store_type)) return true;
   return !!(
-    profile.full_name &&
-    profile.phone &&
     profile.store_name &&
-    profile.store_type &&
     profile.address &&
     profile.district &&
     profile.upazila

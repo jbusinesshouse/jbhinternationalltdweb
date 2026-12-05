@@ -12,7 +12,7 @@ type StorePageProps = {
 export async function generateMetadata({ params }: StorePageProps): Promise<Metadata> {
   const { id } = await params;
   const store = await fetchStoreProfile(id);
-  if (!store) return { title: "স্টোর পাওয়া যায়নি" };
+  if (!store || store.store_type === "general") return { title: "স্টোর পাওয়া যায়নি" };
   return {
     title: store.store_name ?? "স্টোর",
     description: `${store.store_name ?? "এই স্টোর"}-এর সব পণ্য দেখুন JBH-এ।`,
@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: StorePageProps): Promise<Meta
 export default async function StorePage({ params }: StorePageProps) {
   const { id } = await params;
   const [store, products] = await Promise.all([fetchStoreProfile(id), fetchStoreProducts(id)]);
-  if (!store) notFound();
+  // General users have no store page.
+  if (!store || store.store_type === "general") notFound();
 
   const name = store.store_name ?? "স্টোর";
   const location = [store.upazila, store.district].filter(Boolean).join(", ");

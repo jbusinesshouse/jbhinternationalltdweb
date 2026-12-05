@@ -10,6 +10,8 @@ import {
   PlusIcon,
   StarIcon,
 } from "@/components/ui/icons";
+import { BecomeSellerCard } from "@/components/account/BecomeSellerCard";
+import { isGeneralAccount, isSellerAccount } from "@/lib/accountType";
 import { serverApi } from "@/lib/api-server";
 import { canSell } from "@/lib/accountStatus";
 import type { UserProfile } from "@/lib/auth";
@@ -71,15 +73,18 @@ function Shortcut({
 
 export async function HubContent({ profile }: { profile: UserProfile }) {
   const isWholesale = profile.store_type === "wholesale";
-  const isSeller = isWholesale || profile.store_type === "retail";
+  const isSeller = isSellerAccount(profile.store_type);
   const sellingEnabled = canSell(profile.status);
   const name = profile.store_name || profile.full_name || "";
 
-  const [sales, products, myOrders] = await Promise.all([
+  const [sales, products, myOrders, delivery] = await Promise.all([
     isWholesale && sellingEnabled ? safe(() => serverApi<{ orders: OrderRow[] }>("/sales", { auth: true })) : null,
     isSeller ? safe(() => serverApi<{ products: ProductRow[] }>("/account/products", { auth: true })) : null,
     safe(() => serverApi<{ orders: OrderRow[] }>("/orders", { auth: true })),
+    // Courier pickup address only matters while Pathao delivery is switched on.
+    isSeller ? safe(() => serverApi<{ enabled: boolean }>("/delivery/config", { auth: false })) : null,
   ]);
+  const deliveryEnabled = Boolean(delivery?.enabled);
 
   const saleOrders = sales?.orders ?? [];
   const isOpen = (s: string) => !["completed", "cancelled"].includes(s?.toLowerCase());
@@ -174,10 +179,12 @@ export async function HubContent({ profile }: { profile: UserProfile }) {
         {isSeller && (
           <Shortcut href="/sales" title="বিক্রি ও অর্ডার" body="সব বিক্রয়ের অর্ডার ম্যানেজ করুন।" tone="border border-border bg-white" Icon={BoxIcon} />
         )}
-        {isSeller && sellingEnabled && (
-          <Shortcut href="/pickup-address" title="কুরিয়ার পিকআপ ঠিকানা" body="Pathao যেখান থেকে পার্সেল নেবে সেই ঠিকানা দিন।" tone="border border-border bg-white" Icon={BoxIcon} />
+        {isSeller && sellingEnabled && deliveryEnabled && (
+            <Shortcut href="/pickup-address" title="কুরিয়ার পিকআপ ঠিকানা" body="Pathao যেখান থেকে পার্সেল নেবে সেই ঠিকানা দিন।" tone="border border-border bg-white" Icon={BoxIcon} />
         )}
       </div>
+
+      {isGeneralAccount(profile.store_type) && <BecomeSellerCard />}
 
       <Card>
         <p className="font-extrabold">দরকারি লিংক</p>

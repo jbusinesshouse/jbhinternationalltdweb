@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { ProductImageGallery } from "@/components/products/ProductImageGallery";
 import { ProductOrderActions } from "@/components/products/ProductOrderActions";
-import { fetchGuestCheckoutEnabled } from "@/lib/api";
 import { jsonLdString } from "@/lib/jsonLd";
 import { getAuthSession } from "@/lib/auth";
 import { BRAND } from "@/lib/constants";
@@ -37,10 +36,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const [product, { user, profile }, guestCheckoutEnabled] = await Promise.all([
+  const [product, { user, profile }] = await Promise.all([
     fetchProductById(id),
     getAuthSession(),
-    fetchGuestCheckoutEnabled(),
   ]);
   if (!product) notFound();
 
@@ -146,7 +144,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             productVariants={product.product_variants}
             userId={user?.id ?? null}
             buyerProfile={profile ? { store_type: profile.store_type, status: profile.status } : null}
-            guestCheckoutEnabled={guestCheckoutEnabled}
           />
         </div>
 

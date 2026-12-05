@@ -17,6 +17,7 @@ import {
   StoreIcon,
   UserIcon,
 } from "@/components/ui/icons";
+import { isSellerAccount } from "@/lib/accountType";
 import type { UserProfile } from "@/lib/profile";
 
 type NavItem = {
@@ -24,7 +25,7 @@ type NavItem = {
   label: string;
   Icon: ComponentType<{ size?: number }>;
   /** Only these store types see it (all if omitted). */
-  roles?: ("wholesale" | "retail")[];
+  roles?: ("general" | "wholesale" | "retail")[];
   /** Needs an active (approved) seller account. */
   sellerOnly?: boolean;
 };
@@ -34,7 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/account", label: "আমার অ্যাকাউন্ট", Icon: StoreIcon },
   { href: "/messages", label: "মেসেজ", Icon: ChatIcon },
   { href: "/notifications", label: "নোটিফিকেশন", Icon: BellIcon },
-  { href: "/hub", label: "সেলার হাব", Icon: DashboardIcon },
+  { href: "/hub", label: "হাব", Icon: DashboardIcon },
   { href: "/orders", label: "আমার অর্ডার", Icon: BagIcon },
   { href: "/sales", label: "বিক্রি ও অর্ডার", Icon: BoxIcon, roles: ["wholesale", "retail"] },
   { href: "/pickup-address", label: "কুরিয়ার পিকআপ", Icon: StoreIcon, roles: ["wholesale", "retail"], sellerOnly: true },
@@ -47,11 +48,15 @@ const NAV_ITEMS: NavItem[] = [
 
 function visibleItems(profile: Pick<UserProfile, "store_type" | "status">) {
   const isActive = profile.status === "active";
+  const seller = isSellerAccount(profile.store_type);
   return NAV_ITEMS.filter((item) => {
-    if (item.roles && profile.store_type && !item.roles.includes(profile.store_type)) return false;
+    // An unknown (NULL) type sees no role-restricted items.
+    if (item.roles && (!profile.store_type || !item.roles.includes(profile.store_type))) return false;
     if (item.sellerOnly && !isActive) return false;
     return true;
-  });
+  }).map((item) =>
+    item.href === "/hub" && seller ? { ...item, label: "সেলার হাব" } : item
+  );
 }
 
 function useIsActive() {

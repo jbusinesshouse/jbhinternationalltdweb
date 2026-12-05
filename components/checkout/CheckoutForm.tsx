@@ -1,7 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import {
@@ -18,14 +17,13 @@ import {
   setDefaultDeliveryAddress,
   toOrderDeliverySnapshot,
 } from "@/lib/deliveryAddresses";
+import { isSellerAccount } from "@/lib/accountType";
 import { canPlaceOrders, getOrderBlockReason } from "@/lib/profile";
 import type { UserProfile } from "@/lib/auth";
 import {
   ApiError,
   apiRequest,
   newIdempotencyKey,
-  placeGuestOrder,
-  requestGuestOrderOtp,
 } from "@/lib/api";
 import { CourierLocationFields } from "@/components/delivery/CourierLocationFields";
 import {
@@ -44,12 +42,12 @@ const inputClass =
 export function CheckoutForm({
   profile,
 }: {
-  profile: UserProfile | null;
+  /** Ordering needs a signed-in account (guest checkout is off). */
+  profile: UserProfile;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dataParam = searchParams.get("data");
-  const isGuest = !profile;
 
   const parsed = useMemo(() => {
     if (!dataParam) return null;
@@ -66,10 +64,10 @@ export function CheckoutForm({
     email: profile?.email ?? "",
   });
   const [addressMode, setAddressMode] = useState<AddressMode>(
-    isGuest ? "custom" : "store"
+    "store"
   );
   const [savedAddresses, setSavedAddresses] = useState<DeliveryAddress[]>([]);
-  const [addressesLoading, setAddressesLoading] = useState(!isGuest);
+  const [addressesLoading, setAddressesLoading] = useState(true);
   const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null);
   const [customForm, setCustomForm] = useState<AddressFormValues>(
     emptyAddressForm()
@@ -80,13 +78,13 @@ export function CheckoutForm({
     string | null
   >(profile?.default_delivery_address_id ?? null);
   const [submitting, setSubmitting] = useState(false);
-  const [otpSending, setOtpSending] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [debugOtp, setDebugOtp] = useState<string | null>(null);
+  const orderKeyRef = useRef<{ body: string; key: string } | null>(null);
+  const savedCustomRef = useRef<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const orderBlockReason = profile ? getOrderBlockReason(profile) : null;
+  const orderBlockReason = getOrderBlockReason(profile);
+  // General users have no store: their profile address is just "প্রোফাইল".
+  const storeWord = isSellerAccount(profile.store_type) ? "দোকানের" : "প্রোফাইলের";
 
   useEffect(() => {
     if (!profile?.id) return;
@@ -253,24 +251,6 @@ export function CheckoutForm({
     );
   }
 
-  const handleSendOtp = async () => {
-    setFormError(null);
-    if (!form.phone.trim()) {
-      setFormError("কোড পেতে আপনার মোবাইল নম্বর দিন।");
-      return;
-    }
-    setOtpSending(true);
-    try {
-      const res = await requestGuestOrderOtp(form.phone.trim());
-      setOtpSent(true);
-      setDebugOtp(res.debugOtp ?? null);
-    } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "কোড পাঠানো যায়নি।");
-    } finally {
-      setOtpSending(false);
-    }
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -300,11 +280,6 @@ export function CheckoutForm({
       return;
     }
 
-    if (isGuest && !otp.trim()) {
-      setFormError("অর্ডার কনফার্ম করতে SMS-এ পাওয়া কোডটি দিন।");
-      return;
-    }
-
     let courierDelivery:
       | { method: "pathao"; city_id: number; zone_id: number; area_id: number | null; expected_fee: number }
       | undefined;
@@ -331,32 +306,21 @@ export function CheckoutForm({
 
     setSubmitting(true);
     try {
-      const guestItems = lineItems.map((i) => ({
+      const orderItems = lineItems.map((i) => ({
         variant_id: i.variant_id,
         size_id: i.size_id,
         quantity: i.quantity,
       }));
 
-      if (isGuest) {
-        const result = await placeGuestOrder({
-          phone: form.phone.trim(),
-          otp: otp.trim(),
-          full_name: form.full_name.trim(),
-          email: form.email.trim() || null,
-          city: delivery.city,
-          address: delivery.delivery_address,
-          product_id: parsed.product.id,
-          items: guestItems,
-          ...(courierDelivery ? { delivery: courierDelivery } : {}),
-        });
-        router.push(
-          `/order-confirmation?orderId=${encodeURIComponent(result.orderId)}&phone=${encodeURIComponent(form.phone.trim())}`
-        );
-        return;
-      }
-
-      if (addressMode === "custom" && saveCustomAddress && profile) {
+      // Save a new address once, even if the order request is retried.
+      const customKey = JSON.stringify(customForm);
+      if (
+        addressMode === "custom" &&
+        saveCustomAddress &&
+        savedCustomRef.current !== customKey
+      ) {
         const created = await createDeliveryAddress(profile.id, customForm);
+        savedCustomRef.current = customKey;
         setSavedAddresses((prev) => [created, ...prev]);
         if (setCustomAsDefault) {
           await setDefaultDeliveryAddress(profile.id, created.id);
@@ -364,21 +328,27 @@ export function CheckoutForm({
         }
       }
 
-      // One key per attempt: a retried request after a timeout never creates a second order.
+      const orderBody = {
+        full_name: form.full_name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || null,
+        city: delivery.city,
+        address: delivery.delivery_address,
+        product_id: parsed.product.id,
+        items: orderItems,
+        ...(courierDelivery ? { delivery: courierDelivery } : {}),
+      };
+      // Reuse the key while the order is unchanged: pressing "order" again after a
+      // timeout replays the first result instead of placing a second order.
+      const bodyKey = JSON.stringify(orderBody);
+      if (orderKeyRef.current?.body !== bodyKey) {
+        orderKeyRef.current = { body: bodyKey, key: newIdempotencyKey() };
+      }
       const res = await apiRequest<{ orderId?: string }>("/orders", {
         method: "POST",
         auth: true,
-        idempotencyKey: newIdempotencyKey(),
-        body: {
-          full_name: form.full_name.trim(),
-          phone: form.phone.trim(),
-          email: form.email.trim() || null,
-          city: delivery.city,
-          address: delivery.delivery_address,
-          product_id: parsed.product.id,
-          items: guestItems,
-          ...(courierDelivery ? { delivery: courierDelivery } : {}),
-        },
+        idempotencyKey: orderKeyRef.current.key,
+        body: orderBody,
       });
       router.push(`/orders/${res.orderId}`);
     } catch (err: unknown) {
@@ -405,25 +375,11 @@ export function CheckoutForm({
     <div>
       <PageHeader
         title="চেকআউট"
-        description={
-          isGuest
-            ? "মোবাইল নম্বর দিয়েই অর্ডার করুন — অ্যাকাউন্ট লাগবে না"
-            : "আপনার অর্ডার কনফার্ম করুন"
-        }
+        description="আপনার অর্ডার কনফার্ম করুন"
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {isGuest && (
-              <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm leading-relaxed text-[#3A2410]">
-                অর্ডার কনফার্ম করতে আমরা একটি এককালীন SMS কোড পাঠাব। আগে থেকে অ্যাকাউন্ট থাকলে{" "}
-                <Link href="/sign-in" className="font-bold text-primary-strong underline">
-                  সাইন ইন করুন
-                </Link>
-                ।
-              </p>
-            )}
-
             <h3 className="text-lg font-extrabold">যোগাযোগ</h3>
             {(["full_name", "phone", "email"] as const).map((key) => (
               <input
@@ -444,47 +400,12 @@ export function CheckoutForm({
               />
             ))}
 
-            {isGuest && (
-              <div className="flex flex-col gap-3 rounded-2xl border border-border p-4">
-                <h3 className="font-extrabold">SMS ভেরিফিকেশন</h3>
-                <p className="text-sm text-muted">অর্ডার করার আগে আপনার নম্বরটি কনফার্ম করুন।</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={otpSending || !form.phone.trim()}
-                  onClick={() => void handleSendOtp()}
-                >
-                  {otpSending
-                    ? "পাঠানো হচ্ছে…"
-                    : otpSent
-                      ? "আবার কোড পাঠান"
-                      : "কোড পাঠান"}
-                </Button>
-                {otpSent && (
-                  <input
-                    required
-                    inputMode="numeric"
-                    placeholder="৬ সংখ্যার কোড দিন *"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    className={inputClass}
-                  />
-                )}
-                {debugOtp && (
-                  <p className="text-xs text-[#8A4B00]">
-                    টেস্ট কোড (SMS গেটওয়ে চালু নেই):{" "}
-                    <span className="font-mono font-semibold">{debugOtp}</span>
-                  </p>
-                )}
-              </div>
-            )}
-
             <h3 className="text-lg font-extrabold">ডেলিভারি ঠিকানা</h3>
-            {!isGuest && (
+            {(
               <div className="flex gap-2">
                 {(
                   [
-                    ["store", "দোকানের ঠিকানা"],
+                    ["store", storeWord + " ঠিকানা"],
                     ["saved", "সেভ করা"],
                     ["custom", "নতুন"],
                   ] as const
@@ -501,11 +422,11 @@ export function CheckoutForm({
               </div>
             )}
 
-            {!isGuest && addressMode === "store" && (
+            {addressMode === "store" && (
               <div className="rounded-2xl border border-border bg-surface p-4">
                 {storeSnapshot ? (
                   <>
-                    <p className="font-bold">দোকানের ঠিকানায় ডেলিভারি</p>
+                    <p className="font-bold">{storeWord} ঠিকানায় ডেলিভারি</p>
                     <p className="mt-1 text-sm text-muted">
                       {formatDeliveryAddressLine({
                         district: profile?.district,
@@ -516,13 +437,13 @@ export function CheckoutForm({
                   </>
                 ) : (
                   <p className="text-sm text-muted">
-                    আপনার দোকানের ঠিকানা অসম্পূর্ণ। সেভ করা বা নতুন ঠিকানা ব্যবহার করুন।
+                    আপনার {storeWord} ঠিকানা অসম্পূর্ণ। সেভ করা বা নতুন ঠিকানা ব্যবহার করুন।
                   </p>
                 )}
               </div>
             )}
 
-            {!isGuest && addressMode === "saved" && (
+            {addressMode === "saved" && (
               <div className="flex flex-col gap-3">
                 {addressesLoading ? (
                   <div className="h-20 animate-pulse rounded-xl bg-surface" />
@@ -564,7 +485,7 @@ export function CheckoutForm({
               </div>
             )}
 
-            {(isGuest || addressMode === "custom") && (
+            {addressMode === "custom" && (
               <div className="rounded-2xl border border-border p-4">
                 <p className="font-bold">ডেলিভারি ঠিকানা</p>
                 <div className="mt-3">
@@ -573,7 +494,7 @@ export function CheckoutForm({
                     onChange={setCustomForm}
                   />
                 </div>
-                {!isGuest && (
+                {(
                   <>
                     <label className="mt-4 flex items-center gap-3">
                       <input
@@ -641,15 +562,13 @@ export function CheckoutForm({
 
             <Button
               type="submit"
-              disabled={submitting || (isGuest && !otpSent)}
+              disabled={submitting}
               size="lg"
               className="w-full"
             >
               {submitting
                 ? "অর্ডার হচ্ছে…"
-                : isGuest
-                  ? "কোড যাচাই করে অর্ডার করুন"
-                  : "অর্ডার কনফার্ম করুন"}
+                : "অর্ডার কনফার্ম করুন"}
             </Button>
           </form>
         </Card>

@@ -21,6 +21,7 @@ import {
   moqValidationMessage,
 } from "@/lib/moqRules";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
+import { fetchCourierEnabled } from "@/lib/courier";
 import type { UserProfile } from "@/lib/profile";
 import { categoryLabel } from "@/lib/labels";
 import { buyerPriceServiceChargeHint } from "@/lib/serviceCharge";
@@ -97,6 +98,17 @@ export function ProductUploadForm({
   const [moq, setMoq] = useState("");
   /** Optional kg per unit (courier pricing). Blank = server default. */
   const [weightKg, setWeightKg] = useState("");
+  // Weight only feeds courier pricing; hidden while sellers deliver themselves.
+  const [deliveryEnabled, setDeliveryEnabled] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void fetchCourierEnabled().then((v) => {
+      if (alive) setDeliveryEnabled(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [hadWeight, setHadWeight] = useState(false);
   const [description, setDescription] = useState("");
   const [variants, setVariants] = useState<Variant[]>([]);
@@ -666,15 +678,19 @@ export function ProductUploadForm({
               className={fieldClass}
               required
             />
-            <input
-              placeholder="প্রতি পিসের ওজন (কেজি, ঐচ্ছিক) — যেমন 0.5"
-              aria-label="প্রতি পিসের ওজন (কেজি)"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              inputMode="decimal"
-              className={fieldClass}
-            />
-            <p className="-mt-1 text-xs text-muted">কুরিয়ার ডেলিভারি চার্জ হিসাবের জন্য ব্যবহার হবে।</p>
+            {deliveryEnabled && (
+              <>
+                <input
+                  placeholder="প্রতি পিসের ওজন (কেজি, ঐচ্ছিক) — যেমন 0.5"
+                  aria-label="প্রতি পিসের ওজন (কেজি)"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  inputMode="decimal"
+                  className={fieldClass}
+                />
+                <p className="-mt-1 text-xs text-muted">কুরিয়ার ডেলিভারি চার্জ হিসাবের জন্য ব্যবহার হবে।</p>
+              </>
+            )}
             <RichTextEditor value={description} onChange={setDescription} />
           </section>
 

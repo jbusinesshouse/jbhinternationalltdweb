@@ -12,7 +12,7 @@ export function canSell(status: string | null | undefined): boolean {
   return normalizeAccountStatus(status) === "active";
 }
 
-/** Any account type may buy unless frozen. Guest OTP checkout is separate. */
+/** Any signed-in account type may buy unless frozen. */
 export function canBuy(status: string | null | undefined): boolean {
   return normalizeAccountStatus(status) !== "freeze";
 }

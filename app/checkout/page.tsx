@@ -2,31 +2,31 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { Button } from "@/components/ui/Button";
-import { fetchGuestCheckoutEnabled } from "@/lib/api";
 import { getAuthSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Public checkout: signed-in users order directly; guests confirm with an SMS code
- * once guest checkout is enabled on the API (needs an SMS provider).
- */
-export default async function PublicCheckoutPage() {
-  const [{ user, profile }, guestEnabled] = await Promise.all([
-    getAuthSession(),
-    fetchGuestCheckoutEnabled(),
-  ]);
-  const formProfile = user && profile ? profile : null;
+type CheckoutPageProps = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
-  if (!formProfile && !guestEnabled) {
+/** Checkout needs a signed-in account; guest (no-account) ordering is off. */
+export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
+  const [{ user, profile }, sp] = await Promise.all([getAuthSession(), searchParams]);
+
+  if (!user || !profile) {
+    // Bring the buyer straight back to this checkout after signing in.
+    const data = Array.isArray(sp.data) ? sp.data[0] : sp.data;
+    const back = data ? `/checkout?data=${encodeURIComponent(data)}` : "/products";
+    const next = encodeURIComponent(back);
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center sm:px-6">
         <h1 className="text-2xl font-extrabold">অর্ডার করতে সাইন ইন করুন</h1>
         <p className="mt-3 text-muted">
-          অর্ডার সম্পন্ন করতে বিনামূল্যে অ্যাকাউন্ট খুলুন বা সাইন ইন করুন। তারপর পণ্যের পেজে ফিরে আবার অর্ডার করুন।
+          অর্ডার সম্পন্ন করতে বিনামূল্যে অ্যাকাউন্ট খুলুন বা সাইন ইন করুন।
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button href="/sign-in" size="lg">
+          <Button href={`/sign-in?next=${next}`} size="lg">
             সাইন ইন
           </Button>
           <Button href="/sign-up" variant="outline" size="lg">
@@ -45,7 +45,7 @@ export default async function PublicCheckoutPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Suspense fallback={<p>চেকআউট লোড হচ্ছে...</p>}>
-        <CheckoutForm profile={formProfile} />
+        <CheckoutForm profile={profile} />
       </Suspense>
     </div>
   );

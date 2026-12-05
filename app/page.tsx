@@ -4,7 +4,6 @@ import { SellerBand } from "@/components/home/SellerBand";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { FeaturedStores } from "@/components/stores/FeaturedStores";
-import { fetchGuestCheckoutEnabled } from "@/lib/api";
 import { jsonLdString } from "@/lib/jsonLd";
 import { getAuthSession } from "@/lib/auth";
 import { fetchCategories } from "@/lib/categories";
@@ -13,12 +12,11 @@ import { fetchActiveFeaturedStores } from "@/lib/featuredStores";
 import { fetchProductFeed } from "@/lib/products";
 
 export default async function HomePage() {
-  const [products, stores, categories, { user, profile }, guestCheckout] = await Promise.all([
+  const [products, stores, categories, { user, profile }] = await Promise.all([
     fetchProductFeed({ limit: 15 }),
     fetchActiveFeaturedStores(),
     fetchCategories(),
     getAuthSession(),
-    fetchGuestCheckoutEnabled(),
   ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.jbhinternationallimited.com";
@@ -43,7 +41,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
 
       <HomeHero categories={categories} showcase={products} user={user} profile={profile} />
-      <TrustStrip guestCheckout={guestCheckout} />
+      <TrustStrip />
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

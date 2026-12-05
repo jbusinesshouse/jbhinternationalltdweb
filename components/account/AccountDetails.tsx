@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/PageElements";
 import { UserProfile } from "@/lib/auth";
 import { DeliveryAddressSection } from "@/components/delivery/DeliveryAddressSection";
-import { isProductListingAccount } from "@/lib/moqRules";
+import { BecomeSellerCard } from "@/components/account/BecomeSellerCard";
+import { accountTypeLabel, isGeneralAccount, isSellerAccount } from "@/lib/accountType";
 import { apiRequest } from "@/lib/api";
 
 type SellerProduct = {
@@ -22,7 +23,8 @@ type SellerProduct = {
 
 export function AccountDetails({ profile }: { profile: UserProfile }) {
   const router = useRouter();
-  const isSeller = isProductListingAccount(profile.store_type);
+  const isSeller = isSellerAccount(profile.store_type);
+  const isGeneral = isGeneralAccount(profile.store_type);
 
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [filter, setFilter] = useState<"all" | "active" | "other">("all");
@@ -79,14 +81,15 @@ export function AccountDetails({ profile }: { profile: UserProfile }) {
         <h2 className="text-lg font-extrabold">প্রোফাইল তথ্য</h2>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           {[
-            ["দোকান", profile.store_name],
+            // General users have no store; their store_name is just their name.
+            ...(isGeneral ? [] : [["দোকান", profile.store_name]]),
             ["পুরো নাম", profile.full_name],
             ["মোবাইল", profile.phone],
             ["ইমেইল", profile.email],
             ["জেলা", profile.district],
             ["উপজেলা", profile.upazila],
             ["ঠিকানা", profile.address],
-            ["ধরন", profile.store_type === "wholesale" ? "পাইকারি" : profile.store_type === "retail" ? "খুচরা" : null],
+            ["অ্যাকাউন্টের ধরন", accountTypeLabel(profile.store_type)],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-muted">{label}</dt>
@@ -103,6 +106,8 @@ export function AccountDetails({ profile }: { profile: UserProfile }) {
           onProfileDefaultChange={() => router.refresh()}
         />
       </Card>
+
+      {isGeneral && <BecomeSellerCard />}
 
       {isSeller && (
         <Card>

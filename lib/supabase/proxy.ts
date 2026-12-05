@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/safeRedirect";
 
 const PROTECTED_PREFIXES = [
   "/profile",
@@ -9,6 +10,7 @@ const PROTECTED_PREFIXES = [
   "/hub",
   "/orders",
   "/sales",
+  "/pickup-address",
   "/product-upload",
   "/edit-product",
   "/advertise-product",
@@ -68,8 +70,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (user && pathname === "/sign-in") {
-    const next = request.nextUrl.searchParams.get("next") || "/profile";
+  if (user && (pathname === "/sign-in" || pathname === "/sign-up")) {
+    // Same-site paths only: a crafted ?next=https://… must not bounce users off-site.
+    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
     return NextResponse.redirect(new URL(next, request.url));
   }
 
