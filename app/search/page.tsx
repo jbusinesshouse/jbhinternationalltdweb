@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { StoreTypeFilter } from "@/components/search/StoreTypeFilter";
 import { SearchBar } from "@/components/ui/SearchBar";
-import { bnNumber } from "@/lib/labels";
 import { parseCatalogStoreType, searchProducts } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -27,7 +26,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">“{query}”</h1>
-            <p className="mt-1 text-sm text-muted">{bnNumber(products.length)}টি পণ্য পাওয়া গেছে</p>
+            <p className="mt-1 text-sm text-muted">সব দাম সার্ভিস চার্জসহ, প্রতি পিস</p>
           </div>
           <StoreTypeFilter query={query} value={storeType} />
         </div>

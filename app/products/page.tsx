@@ -38,7 +38,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         : storeType === "retail"
           ? "খুচরা পণ্য"
           : "সব পণ্য";
-  const total = feed.organicIds.length + feed.products.filter((p) => p.isSponsored).length;
 
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -46,7 +45,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
           <p className="mt-1 text-sm text-muted">
-            {total > 0 ? `${total.toLocaleString("bn-BD")}টি পণ্য · ` : ""}সব দাম সার্ভিস চার্জসহ, প্রতি পিস
+            সব দাম সার্ভিস চার্জসহ, প্রতি পিস
           </p>
         </div>
       </div>

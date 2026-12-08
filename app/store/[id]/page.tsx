@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/products/ProductGrid";
-import { bnNumber, STORE_TYPE_LABEL } from "@/lib/labels";
+import { STORE_TYPE_LABEL } from "@/lib/labels";
 import { fetchStoreProducts, fetchStoreProfile } from "@/lib/products";
 
 type StorePageProps = {
@@ -51,7 +51,6 @@ export default async function StorePage({ params }: StorePageProps) {
               </span>
             )}
             {location && <span className="text-muted">{location}</span>}
-            <span className="text-muted">· {bnNumber(products.length)}টি পণ্য</span>
           </div>
         </div>
       </section>
