@@ -11,11 +11,31 @@ import {
   useCancelReason,
 } from "@/components/orders/CancelReasonField";
 import { Card, PageHeader, StatusBadge } from "@/components/ui/PageElements";
-import { apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@/lib/api";
+import { updateGuestOrderStatuses } from "@/lib/guestStore";
 import { calcOrderItemCount, calcOrderTotal, formatBdt, formatDate } from "@/lib/utils";
 import { PublicShipment, SHIPMENT_STATUS_LABEL } from "@/lib/courier";
 
-export function OrderDetail({ orderId }: { orderId: string }) {
+/**
+ * One order for its buyer.
+ * variant "guest": a no-account buyer on /my-orders (cookie session, no reviews);
+ * onSessionLost fires when that session has ended so the page can re-verify.
+ */
+export function OrderDetail({
+  orderId,
+  variant = "account",
+  onSessionLost,
+}: {
+  orderId: string;
+  variant?: "account" | "guest";
+  onSessionLost?: () => void;
+}) {
+  const isGuest = variant === "guest";
+  const basePath = isGuest ? "/guest/orders" : "/orders";
+  const listHref = isGuest ? "/my-orders" : "/orders";
+  const requestAuth = isGuest
+    ? ({ auth: false, withCredentials: true } as const)
+    : ({ auth: true } as const);
   const [order, setOrder] = useState<any>(null);
   const [seller, setSeller] = useState<any>(null);
   const [shipment, setShipment] = useState<PublicShipment | null>(null);
@@ -33,16 +53,24 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         seller: any;
         shipment?: PublicShipment | null;
         can_cancel?: boolean;
-      }>(`/orders/${orderId}`, { auth: true });
+      }>(`${basePath}/${orderId}`, requestAuth);
       setOrder(res.order);
+      if (isGuest && res.order?.status) {
+        updateGuestOrderStatuses({ [orderId]: String(res.order.status) });
+      }
       setSeller(res.seller);
       setShipment(res.shipment ?? null);
       setCanCancel(Boolean(res.can_cancel));
-    } catch {
+    } catch (err) {
+      if (isGuest && err instanceof ApiError && err.code === "GUEST_SESSION_INVALID") {
+        onSessionLost?.();
+      }
       setOrder(null);
     }
     setLoading(false);
-  }, [orderId]);
+    // requestAuth is derived from isGuest; onSessionLost is a callback prop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, basePath, isGuest]);
 
   useEffect(() => {
     load();
@@ -52,9 +80,9 @@ export function OrderDetail({ orderId }: { orderId: string }) {
     setCancelling(true);
     try {
       const reason = cancelReason.reason();
-      await apiRequest(`/orders/${orderId}/cancel`, {
+      await apiRequest(`${basePath}/${orderId}/cancel`, {
+        ...requestAuth,
         method: "POST",
-        auth: true,
         body: reason ? { reason } : {},
       });
       setMessage({ type: "success", text: "আপনার অর্ডার বাতিল করা হয়েছে। সেলারকে জানানো হয়েছে।" });
@@ -73,7 +101,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   if (loading) return <p className="text-muted">লোড হচ্ছে...</p>;
   if (!order) return <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-white px-6 py-14 text-center">
       <p className="text-lg font-bold">অর্ডারটি পাওয়া যায়নি</p>
-      <div className="mt-4"><Button href="/orders" variant="outline">আমার অর্ডার</Button></div>
+      <div className="mt-4"><Button href={listHref} variant="outline">আমার অর্ডার</Button></div>
     </div>;
 
   const product = Array.isArray(order.products)
@@ -100,7 +128,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
       <PageHeader
         title="অর্ডারের বিবরণ"
         action={
-          <Button href="/orders" variant="outline" size="sm">
+          <Button href={listHref} variant="outline" size="sm">
             ফিরে যান
           </Button>
         }
@@ -213,7 +241,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           )}
         </Card>
 
-        {order.status?.toLowerCase() === "completed" && (
+        {!isGuest && order.status?.toLowerCase() === "completed" && (
           <Button href={`/review/${order.id}`} size="lg">রিভিউ দিন</Button>
         )}
       </div>

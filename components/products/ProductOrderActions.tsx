@@ -36,6 +36,8 @@ type ProductOrderActionsProps = {
   productVariants: ProductVariantOption[];
   userId: string | null;
   buyerProfile: Pick<UserProfile, "store_type" | "status"> | null;
+  /** Signed-out visitors may order as guests (SMS-verified phone). */
+  guestCheckoutEnabled?: boolean;
 };
 
 function QuantityStepper({
@@ -107,6 +109,7 @@ export function ProductOrderActions({
   productVariants,
   userId,
   buyerProfile,
+  guestCheckoutEnabled = false,
 }: ProductOrderActionsProps) {
   const router = useRouter();
   const variants: ProductVariant[] = useMemo(
@@ -159,8 +162,8 @@ export function ProductOrderActions({
   const meetsMoq = totalQty >= product.moq;
   const canOrderSignedIn =
     !buyerProfileLoading && canPlaceOrders(buyerProfile);
-  /** Ordering needs a signed-in, non-frozen account (no guest checkout). */
-  const canOrder = userId ? canOrderSignedIn : false;
+  /** Signed in: a non-frozen account. Signed out: only when guest checkout is on. */
+  const canOrder = userId ? canOrderSignedIn : guestCheckoutEnabled;
   const orderBlockReason = buyerProfileLoading
     ? null
     : userId
@@ -176,6 +179,10 @@ export function ProductOrderActions({
         id: product.id,
         name: product.name,
         price: product.price,
+        image:
+          product.product_images.find((i) => i.is_main)?.image_url ??
+          product.product_images[0]?.image_url ??
+          null,
       },
       selectedQty: qty,
       variants,
@@ -216,7 +223,9 @@ export function ProductOrderActions({
   const shortBy = product.moq - totalQty;
   const checkoutLabel =
     !userId
-      ? "সাইন ইন করে অর্ডার করুন"
+      ? guestCheckoutEnabled
+        ? "অর্ডার করুন"
+        : "সাইন ইন করে অর্ডার করুন"
       : userId && buyerProfile?.status === "freeze"
         ? "অ্যাকাউন্ট ফ্রিজ করা"
         : "অর্ডার করুন";
@@ -321,7 +330,7 @@ export function ProductOrderActions({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        {!userId ? (
+        {!userId && !guestCheckoutEnabled ? (
           <a
             href={`/sign-in?next=${encodeURIComponent(`/products/${product.id}`)}`}
             className="flex h-[54px] flex-[1_1_220px] items-center justify-center rounded-2xl bg-primary text-[17px] font-extrabold text-primary-ink hover:bg-primary-dark"

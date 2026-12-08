@@ -81,6 +81,11 @@ export type ApiRequestOptions = {
   idempotencyKey?: string;
   /** Next.js fetch cache hint for server-side reads, e.g. { revalidate: 60 }. */
   next?: { revalidate?: number | false; tags?: string[] };
+  /**
+   * Send cookies cross-origin (credentials: "include"). Only the guest checkout
+   * calls need this: their session is the API's HttpOnly `jbh_guest` cookie.
+   */
+  withCredentials?: boolean;
 };
 
 async function authHeader(
@@ -112,8 +117,11 @@ export async function apiRequest<T>(
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
+    ...(options.withCredentials ? { credentials: "include" as const } : {}),
     // Personalised (authed) responses must never be cached across users.
-    ...(options.next && !auth ? { next: options.next } : { cache: "no-store" as const }),
+    ...(options.next && !auth && !options.withCredentials
+      ? { next: options.next }
+      : { cache: "no-store" as const }),
   });
 
   const json = await parseJsonResponse(res);

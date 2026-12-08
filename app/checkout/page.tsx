@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { Button } from "@/components/ui/Button";
 import { getAuthSession } from "@/lib/auth";
+import { fetchGuestCheckoutEnabled } from "@/lib/guestCheckout";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +11,25 @@ type CheckoutPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-/** Checkout needs a signed-in account; guest (no-account) ordering is off. */
+/**
+ * Signed-in buyers check out with their account. Signed-out visitors check out
+ * as guests (SMS-verified phone) when the API has guest checkout switched on;
+ * otherwise they are asked to sign in.
+ */
 export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
   const [{ user, profile }, sp] = await Promise.all([getAuthSession(), searchParams]);
+  const signedIn = Boolean(user && profile);
+  const guestEnabled = signedIn ? false : await fetchGuestCheckoutEnabled();
+
+  if (!signedIn && guestEnabled) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <Suspense fallback={<p>চেকআউট লোড হচ্ছে...</p>}>
+          <CheckoutForm profile={null} />
+        </Suspense>
+      </div>
+    );
+  }
 
   if (!user || !profile) {
     // Bring the buyer straight back to this checkout after signing in.

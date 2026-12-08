@@ -18,6 +18,7 @@ import {
 import { isSellerAccount } from "@/lib/accountType";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/lib/profile";
+import { useGuestOrders } from "@/lib/guestStore";
 
 type AccountMenuProps = {
   user: User | null;
@@ -56,6 +57,10 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // Signed-out visitors who ordered as a guest on this device get a link to
+  // their orders (localStorage, so only known on the client).
+  const guestOrders = useGuestOrders();
+  const hasGuestOrders = !user && (guestOrders?.length ?? 0) > 0;
 
   // Header is server-rendered: refresh it when the session changes in this tab.
   useEffect(() => {
@@ -87,6 +92,15 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
   if (!user) {
     return (
       <div className="flex items-center gap-2">
+        {hasGuestOrders && (
+          <Link
+            href="/my-orders"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-surface sm:h-11"
+          >
+            <BagIcon />
+            <span className="hidden sm:inline">আমার অর্ডার</span>
+          </Link>
+        )}
         <Link
           href="/sign-up"
           className="hidden h-11 items-center rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-surface xl:inline-flex"

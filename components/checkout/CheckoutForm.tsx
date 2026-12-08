@@ -26,6 +26,15 @@ import {
   newIdempotencyKey,
 } from "@/lib/api";
 import { CourierLocationFields } from "@/components/delivery/CourierLocationFields";
+import Link from "next/link";
+import { PhoneVerification } from "@/components/checkout/PhoneVerification";
+import {
+  guestErrorMessage,
+  normalizeBdPhone,
+  placeGuestOrder,
+  type GuestSessionInfo,
+} from "@/lib/guestCheckout";
+import { saveGuestAddress, saveGuestOrder, useGuestAddress } from "@/lib/guestStore";
 import {
   CourierLocation,
   CourierQuote,
@@ -42,12 +51,16 @@ const inputClass =
 export function CheckoutForm({
   profile,
 }: {
-  /** Ordering needs a signed-in account (guest checkout is off). */
-  profile: UserProfile;
+  /**
+   * Signed-in buyer, or null for a guest (no-account) buyer. The page only
+   * passes null when the API has guest checkout switched on.
+   */
+  profile: UserProfile | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dataParam = searchParams.get("data");
+  const isGuest = !profile;
 
   const parsed = useMemo(() => {
     if (!dataParam) return null;
@@ -63,11 +76,13 @@ export function CheckoutForm({
     phone: profile?.phone ?? "",
     email: profile?.email ?? "",
   });
+  // Guests have no profile or saved addresses: they always type a new address.
   const [addressMode, setAddressMode] = useState<AddressMode>(
-    "store"
+    isGuest ? "custom" : "store"
   );
   const [savedAddresses, setSavedAddresses] = useState<DeliveryAddress[]>([]);
-  const [addressesLoading, setAddressesLoading] = useState(true);
+  const [addressesLoading, setAddressesLoading] = useState(!isGuest);
+  const [guestSession, setGuestSession] = useState<GuestSessionInfo | null>(null);
   const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null);
   const [customForm, setCustomForm] = useState<AddressFormValues>(
     emptyAddressForm()
@@ -82,9 +97,34 @@ export function CheckoutForm({
   const savedCustomRef = useRef<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const orderBlockReason = getOrderBlockReason(profile);
+  const orderBlockReason = profile ? getOrderBlockReason(profile) : null;
   // General users have no store: their profile address is just "প্রোফাইল".
-  const storeWord = isSellerAccount(profile.store_type) ? "দোকানের" : "প্রোফাইলের";
+  const storeWord = profile && isSellerAccount(profile.store_type) ? "দোকানের" : "প্রোফাইলের";
+
+  const guestPhone = normalizeBdPhone(form.phone);
+  const guestVerified = Boolean(
+    isGuest && guestSession && guestPhone && normalizeBdPhone(guestSession.phone) === guestPhone
+  );
+
+  // Guest: prefill once from the last order placed on this device. The saved
+  // address is only readable on the client, so this runs on the first client
+  // render after hydration (state adjusted during render, not in an effect).
+  const lastGuestAddress = useGuestAddress();
+  const [guestPrefilled, setGuestPrefilled] = useState(false);
+  if (isGuest && lastGuestAddress && !guestPrefilled) {
+    const last = lastGuestAddress;
+    setGuestPrefilled(true);
+    setForm((prev) => ({
+      full_name: prev.full_name || last.full_name,
+      phone: prev.phone || last.phone,
+      email: prev.email || last.email,
+    }));
+    setCustomForm((prev) =>
+      prev.district || prev.address
+        ? prev
+        : { ...prev, district: last.district, upazila: last.upazila, address: last.address }
+    );
+  }
 
   useEffect(() => {
     if (!profile?.id) return;
@@ -269,6 +309,16 @@ export function CheckoutForm({
       setFormError("নাম ও মোবাইল নম্বর দিতে হবে।");
       return;
     }
+    if (isGuest) {
+      if (!guestVerified) {
+        setFormError("অর্ডার করতে আগে মোবাইল নম্বর যাচাই করুন।");
+        return;
+      }
+      if (!customForm.district.trim() || !customForm.upazila.trim() || !customForm.address.trim()) {
+        setFormError("জেলা, উপজেলা ও পূর্ণ ঠিকানা দিতে হবে।");
+        return;
+      }
+    }
 
     const delivery = resolveDeliverySnapshot();
     if (!delivery) {
@@ -311,6 +361,52 @@ export function CheckoutForm({
         size_id: i.size_id,
         quantity: i.quantity,
       }));
+
+      if (!profile) {
+        const guestBody = {
+          full_name: form.full_name.trim(),
+          email: form.email.trim() || null,
+          city: delivery.city,
+          address: delivery.delivery_address,
+          product_id: parsed.product.id,
+          items: orderItems,
+          ...(courierDelivery ? { delivery: courierDelivery } : {}),
+        };
+        const guestBodyKey = JSON.stringify(guestBody);
+        if (orderKeyRef.current?.body !== guestBodyKey) {
+          orderKeyRef.current = { body: guestBodyKey, key: newIdempotencyKey() };
+        }
+        const res = await placeGuestOrder(guestBody, orderKeyRef.current.key);
+        const phone = guestPhone ?? form.phone.trim();
+        saveGuestAddress({
+          full_name: guestBody.full_name,
+          phone,
+          email: form.email.trim(),
+          district: customForm.district,
+          upazila: customForm.upazila,
+          address: customForm.address,
+        });
+        saveGuestOrder({
+          orderId: res.orderId,
+          placedAt: new Date().toISOString(),
+          productId: parsed.product.id,
+          productName: parsed.product.name,
+          imageUrl: parsed.product.image ?? null,
+          totalQty: totalQuantity,
+          itemsTotal: total,
+          deliveryFee: res.delivery?.delivery_fee ?? null,
+          status: "pending",
+          address: {
+            full_name: guestBody.full_name,
+            phone,
+            district: customForm.district,
+            upazila: customForm.upazila,
+            address: customForm.address,
+          },
+        });
+        router.push(`/my-orders/${res.orderId}?new=1`);
+        return;
+      }
 
       // Save a new address once, even if the order request is retried.
       const customKey = JSON.stringify(customForm);
@@ -356,8 +452,15 @@ export function CheckoutForm({
       if (err instanceof ApiError && err.code === "DELIVERY_FEE_CHANGED") {
         setQuoteNonce((n) => n + 1);
       }
+      if (isGuest && err instanceof ApiError && err.code === "GUEST_SESSION_INVALID") {
+        setGuestSession(null);
+      }
       setFormError(
-        err instanceof Error ? err.message : "অর্ডার করা যায়নি। আবার চেষ্টা করুন।"
+        isGuest
+          ? guestErrorMessage(err, "অর্ডার করা যায়নি। আবার চেষ্টা করুন।")
+          : err instanceof Error
+            ? err.message
+            : "অর্ডার করা যায়নি। আবার চেষ্টা করুন।"
       );
     } finally {
       setSubmitting(false);
@@ -375,11 +478,27 @@ export function CheckoutForm({
     <div>
       <PageHeader
         title="চেকআউট"
-        description="আপনার অর্ডার কনফার্ম করুন"
+        description={
+          isGuest
+            ? "অ্যাকাউন্ট ছাড়াই অর্ডার করুন — মোবাইল নম্বর যাচাই করলেই হবে"
+            : "আপনার অর্ডার কনফার্ম করুন"
+        }
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {isGuest && (
+              <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm leading-relaxed text-[#3A2410]">
+                অ্যাকাউন্ট ছাড়াই অর্ডার করতে পারবেন। আগে থেকে অ্যাকাউন্ট থাকলে{" "}
+                <Link
+                  href={`/sign-in?next=${encodeURIComponent(`/checkout?data=${encodeURIComponent(dataParam ?? "")}`)}`}
+                  className="font-bold text-primary-strong underline"
+                >
+                  সাইন ইন করুন
+                </Link>
+                ।
+              </p>
+            )}
             <h3 className="text-lg font-extrabold">যোগাযোগ</h3>
             {(["full_name", "phone", "email"] as const).map((key) => (
               <input
@@ -396,12 +515,24 @@ export function CheckoutForm({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, [key]: e.target.value }))
                 }
+                type={key === "phone" ? "tel" : key === "email" ? "email" : "text"}
+                autoComplete={key === "full_name" ? "name" : key === "phone" ? "tel" : "email"}
+                // A guest's verified number can only be changed via "নম্বর পরিবর্তন".
+                readOnly={key === "phone" && guestVerified}
                 className={inputClass}
               />
             ))}
 
+            {isGuest && (
+              <PhoneVerification
+                phone={form.phone}
+                onPhoneChange={(phone) => setForm((prev) => ({ ...prev, phone }))}
+                onSessionChange={setGuestSession}
+              />
+            )}
+
             <h3 className="text-lg font-extrabold">ডেলিভারি ঠিকানা</h3>
-            {(
+            {!isGuest && (
               <div className="flex gap-2">
                 {(
                   [
@@ -492,9 +623,14 @@ export function CheckoutForm({
                   <DeliveryAddressFormFields
                     values={customForm}
                     onChange={setCustomForm}
+                    showLabel={!isGuest}
                   />
                 </div>
-                {(
+                {isGuest ? (
+                  <p className="mt-3 text-xs text-muted">
+                    ঠিকানাটি এই ডিভাইসে সেভ থাকবে, পরের অর্ডারে আবার লিখতে হবে না।
+                  </p>
+                ) : (
                   <>
                     <label className="mt-4 flex items-center gap-3">
                       <input
@@ -560,9 +696,12 @@ export function CheckoutForm({
               </p>
             )}
 
+            {isGuest && !guestVerified && (
+              <p className="text-sm text-muted">অর্ডার করতে আগে মোবাইল নম্বর যাচাই করুন।</p>
+            )}
             <Button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || (isGuest && !guestVerified)}
               size="lg"
               className="w-full"
             >
