@@ -195,7 +195,7 @@ export function SignUpForm() {
     setError(null);
 
     try {
-      // The API sets status (wholesale accounts start restricted until an admin approves).
+      // The API sets status (new accounts of every type start active).
       await completeSignup({
         email: pending.email,
         password,

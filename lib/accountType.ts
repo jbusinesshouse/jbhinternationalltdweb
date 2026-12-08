@@ -2,7 +2,7 @@
  * Account types (profiles.store_type). NULL = profile incomplete.
  *  - general:   buyer only — can order, chat, review, refer; cannot list products
  *  - retail:    retail seller
- *  - wholesale: wholesale seller (restricted until an admin approves)
+ *  - wholesale: wholesale seller (active straight away, like retail)
  * Mirrors backend/src/services/accountType.ts and the app's lib/accountType.ts.
  */
 import { isProductListingAccount } from "@/lib/moqRules";
@@ -23,7 +23,7 @@ export const ACCOUNT_TYPE_OPTIONS: {
 }[] = [
   { value: "general", title: "সাধারণ ব্যবহারকারী", desc: "পণ্য কিনুন, সেলারদের সাথে চ্যাট করুন" },
   { value: "retail", title: "খুচরা বিক্রেতা", desc: "নিজের পণ্য খুচরা বিক্রি করুন" },
-  { value: "wholesale", title: "পাইকারি বিক্রেতা", desc: "পাইকারি বিক্রি করুন — অ্যাডমিন অনুমোদন লাগবে" },
+  { value: "wholesale", title: "পাইকারি বিক্রেতা", desc: "পাইকারি দরে নিজের পণ্য বিক্রি করুন" },
 ];
 
 /** Backend error code for seller-only actions attempted by a general user. */

@@ -251,8 +251,8 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
                 <p className="text-sm text-muted">{userEmail}</p>
                 <p className="mt-1 text-xs font-bold text-primary-strong">
                   {accountTypeLabel(profile.store_type)}
-                  {profile.store_type === "wholesale" && profile.status === "restricted"
-                    ? " · অনুমোদনের অপেক্ষায়"
+                  {profile.status === "restricted"
+                    ? " · সীমিত"
                     : ""}
                 </p>
                 <button

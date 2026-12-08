@@ -105,7 +105,7 @@ export async function HubContent({ profile }: { profile: UserProfile }) {
 
       {isSeller && !sellingEnabled && (
         <div role="status" className="rounded-2xl bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#8A4B00]">
-          আপনার সেলার অ্যাকাউন্ট এখনো চালু হয়নি। অ্যাডমিন অনুমোদনের পর বিক্রি ও পণ্য আপলোড করতে পারবেন।
+          আপনার সেলার অ্যাকাউন্ট এখন সীমিত (restricted) করা আছে, তাই বিক্রি ও পণ্য আপলোড বন্ধ। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
         </div>
       )}
 
