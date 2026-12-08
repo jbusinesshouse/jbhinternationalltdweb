@@ -4,18 +4,39 @@ import Link from "next/link";
 import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { authErrorMessage, errorBoxClass, inputClass, labelClass } from "@/components/ui/form";
+import { errorBoxClass, inputClass, labelClass } from "@/components/ui/form";
 import { DISTRICTS, getUpazilasForDistrict } from "@/lib/bdLocations";
 import { LINKS } from "@/lib/constants";
 import { apiRequest } from "@/lib/api";
 import { ACCOUNT_TYPE_OPTIONS, requiresStoreDetails, type AccountType } from "@/lib/accountType";
 import { uploadAvatarFile } from "@/lib/productMedia";
 import { createClient } from "@/lib/supabase/client";
-import type { UserProfile } from "@/lib/profile";
+import {
+  completeSignup,
+  normalizeBdPhone,
+  otpErrorMessage,
+  requestSignupOtp,
+} from "@/lib/phoneOtp";
+import { OtpCodeInput, useCountdown } from "@/components/auth/OtpCodeInput";
 
 export function SignUpForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // "form" → (SMS code sent) → "code" → account created → redirect.
+  const [step, setStep] = useState<"form" | "code">("form");
+  const [otp, setOtp] = useState("");
+  const [debugOtp, setDebugOtp] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendIn, startResendCountdown] = useCountdown();
+  /** Exactly what the code was sent for; the account is created from this. */
+  const [pending, setPending] = useState<{
+    email: string;
+    phone: string;
+    fullName: string;
+    storeName: string | null;
+    address: string | null;
+    referralCreatorId: string | null;
+  } | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [fullName, setFullName] = useState("");
@@ -61,6 +82,7 @@ export function SignUpForm() {
     setUpazila("");
   };
 
+  /** Step 1: check the form, then text a code to the phone. */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
@@ -70,7 +92,7 @@ export function SignUpForm() {
     }
 
     const trimmedFullName = fullName.trim();
-    const trimmedEmail = email.trim();
+    const trimmedEmail = email.trim().toLowerCase();
     const trimmedPhone = phone.trim();
     const trimmedStoreName = storeName.trim();
     const trimmedAddress = address.trim();
@@ -86,6 +108,17 @@ export function SignUpForm() {
       return;
     }
 
+    const normalizedPhone = normalizeBdPhone(trimmedPhone);
+    if (!normalizedPhone) {
+      setError("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("দুটি পাসওয়ার্ড মিলছে না।");
       return;
@@ -93,8 +126,6 @@ export function SignUpForm() {
 
     setLoading(true);
     setError(null);
-
-    const supabase = createClient();
 
     try {
       let referralCreatorId: string | null = null;
@@ -113,60 +144,146 @@ export function SignUpForm() {
         referralCreatorId = referral.creatorId;
       }
 
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
+      const details = {
         email: trimmedEmail,
-        password,
-        options: {
-          data: { full_name: trimmedFullName },
-        },
-      });
-
-      if (signUpError) throw signUpError;
-      if (!authData.user) throw new Error("অ্যাকাউন্ট তৈরি করা যায়নি।");
-
-      const accessToken = authData.session?.access_token ?? null;
-      if (!accessToken) {
-        // Email confirmation is on in Supabase: the profile is created on first sign-in.
-        throw new Error(
-          "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল কনফার্ম করে সাইন ইন করুন।"
-        );
-      }
-      let avatarUrl: string | null = null;
-
-      if (avatarFile) {
-        try {
-          avatarUrl = await uploadAvatarFile(avatarFile, accessToken);
-        } catch {
-          // Continue without avatar, matching mobile behavior
-        }
+        phone: normalizedPhone,
+        fullName: trimmedFullName,
+        storeName: isSeller ? trimmedStoreName : null,
+        address: trimmedAddress || null,
+        referralCreatorId,
+      };
+      // Came back only to fix other fields: the code already sent still works.
+      if (pending && pending.phone === normalizedPhone && pending.email === trimmedEmail) {
+        setPending(details);
+        setStep("code");
+        return;
       }
 
-      // The API sets status (wholesale accounts start restricted until an admin approves).
-      await apiRequest("/profiles/me", {
-        method: "PUT",
-        auth: true,
-        accessToken,
-        body: {
-          full_name: trimmedFullName,
-          phone: trimmedPhone,
-          store_name: isSeller ? trimmedStoreName : null,
-          store_type: storeType,
-          address: trimmedAddress || null,
-          district: district || null,
-          upazila: upazila || null,
-          avatar_url: avatarUrl,
-          referral_creator_id: referralCreatorId,
-        },
-      });
-
-      window.location.href = "/products";
+      const sent = await requestSignupOtp(trimmedEmail, normalizedPhone);
+      setPending(details);
+      setOtp("");
+      setDebugOtp(sent.debugOtp ?? null);
+      startResendCountdown(sent.resendAfterSeconds ?? 120);
+      setStep("code");
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? authErrorMessage(err.message) : "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-      setError(message);
+      setError(otpErrorMessage(err, "কোড পাঠানো যায়নি। আবার চেষ্টা করুন।"));
+    } finally {
       setLoading(false);
     }
   };
+
+  const resendCode = async () => {
+    if (!pending) return;
+    setResending(true);
+    setError(null);
+    try {
+      const sent = await requestSignupOtp(pending.email, pending.phone);
+      setOtp("");
+      setDebugOtp(sent.debugOtp ?? null);
+      startResendCountdown(sent.resendAfterSeconds ?? 120);
+    } catch (err: unknown) {
+      setError(otpErrorMessage(err, "কোড পাঠানো যায়নি। আবার চেষ্টা করুন।"));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  /** Step 2: the API checks the code and only then creates the account. */
+  const verifyAndCreate = async () => {
+    if (!pending) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      // The API sets status (wholesale accounts start restricted until an admin approves).
+      await completeSignup({
+        email: pending.email,
+        password,
+        otp,
+        full_name: pending.fullName,
+        phone: pending.phone,
+        store_name: pending.storeName,
+        store_type: storeType,
+        address: pending.address,
+        district: district || null,
+        upazila: upazila || null,
+        referral_creator_id: pending.referralCreatorId,
+      });
+    } catch (err: unknown) {
+      const code = (err as { code?: string } | null)?.code;
+      setError(otpErrorMessage(err, "অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।"));
+      // Fixing these needs the form, not a new code.
+      if (code === "EMAIL_IN_USE" || code === "PHONE_IN_USE" || code === "WEAK_PASSWORD") {
+        setStep("form");
+      }
+      setLoading(false);
+      return;
+    }
+
+    // The account exists from here on; anything below failing must not look like a signup failure.
+    const supabase = createClient();
+    const { data: signIn, error: signInError } = await supabase.auth.signInWithPassword({
+      email: pending.email,
+      password,
+    });
+    const accessToken = signIn.session?.access_token ?? null;
+    if (signInError || !accessToken) {
+      window.location.href = "/sign-in";
+      return;
+    }
+
+    if (avatarFile) {
+      try {
+        const avatarUrl = await uploadAvatarFile(avatarFile, accessToken);
+        await apiRequest("/profiles/me", {
+          method: "PATCH",
+          auth: true,
+          accessToken,
+          body: { avatar_url: avatarUrl },
+        });
+      } catch {
+        // Continue without avatar, matching mobile behavior
+      }
+    }
+
+    window.location.href = "/products";
+  };
+
+  if (step === "code" && pending) {
+    return (
+      <div className="flex flex-col gap-4">
+        {error && (
+          <div role="alert" className={errorBoxClass}>
+            {error}
+          </div>
+        )}
+        <h2 className="text-lg font-extrabold">মোবাইল নম্বর যাচাই</h2>
+        <OtpCodeInput
+          phone={pending.phone}
+          code={otp}
+          onCodeChange={setOtp}
+          onVerify={() => void verifyAndCreate()}
+          onResend={() => void resendCode()}
+          resendIn={resendIn}
+          verifying={loading}
+          resending={resending}
+          verifyLabel="যাচাই করে অ্যাকাউন্ট খুলুন"
+          debugOtp={debugOtp}
+        />
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => {
+            setError(null);
+            setStep("form");
+          }}
+          className="text-center text-sm font-semibold text-primary-strong hover:underline disabled:opacity-60"
+        >
+          ← তথ্য বা নম্বর পরিবর্তন করুন
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -304,8 +421,12 @@ export function SignUpForm() {
         </span>
       </label>
 
+      <p className="text-xs text-muted">
+        মোবাইল নম্বর যাচাই করতে একটি SMS কোড পাঠানো হবে।
+      </p>
+
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
-        {loading ? "অ্যাকাউন্ট তৈরি হচ্ছে..." : "অ্যাকাউন্ট খুলুন"}
+        {loading ? "কোড পাঠানো হচ্ছে..." : "অ্যাকাউন্ট খুলুন"}
       </Button>
 
       <p className="text-center text-sm text-muted">

@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/PageElements";
 import { UserProfile } from "@/lib/auth";
 import { DeliveryAddressSection } from "@/components/delivery/DeliveryAddressSection";
 import { BecomeSellerCard } from "@/components/account/BecomeSellerCard";
+import { ChangePhoneCard } from "@/components/account/ChangePhoneCard";
 import { accountTypeLabel, isGeneralAccount, isSellerAccount } from "@/lib/accountType";
 import { apiRequest } from "@/lib/api";
 
@@ -98,6 +99,8 @@ export function AccountDetails({ profile }: { profile: UserProfile }) {
           ))}
         </dl>
       </Card>
+
+      <ChangePhoneCard />
 
       <Card>
         <h2 className="text-lg font-extrabold">ডেলিভারি ঠিকানা</h2>
