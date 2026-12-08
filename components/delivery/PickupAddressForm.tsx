@@ -116,6 +116,11 @@ export function PickupAddressForm() {
               )}
             </div>
           )}
+          {!locked && (
+            <p className="mb-4 rounded-xl bg-primary-soft px-4 py-3 text-sm text-foreground">
+              পিকআপের আগে Pathao এই মোবাইল নম্বরে ফোন করতে পারে এবং পিকআপ কোড (OTP) এই নম্বরেই পাঠাবে, তাই এমন নম্বর দিন যেটি আপনি ধরেন। ভারী পার্সেল হলে Pathao উপযুক্ত গাড়ি পাঠাবে।
+            </p>
+          )}
           <form onSubmit={submit} className="flex flex-col gap-4">
             <input
               required
