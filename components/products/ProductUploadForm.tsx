@@ -83,6 +83,7 @@ export function ProductUploadForm({
   const [allSubcategories, setAllSubcategories] = useState<Subcategory[]>([]);
   const [filteredSubcategories, setFilteredSubcategories] = useState<Subcategory[]>([]);
   const [availableSizes, setAvailableSizes] = useState<DbSize[]>([]);
+  const [loadingSizes, setLoadingSizes] = useState(false);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingSubcategories, setLoadingSubcategories] = useState(true);
 
@@ -224,6 +225,7 @@ export function ProductUploadForm({
     }
 
     const requestId = ++sizesRequestIdRef.current;
+    setLoadingSizes(true);
 
     const fetchSizes = async () => {
       try {
@@ -233,9 +235,11 @@ export function ProductUploadForm({
         );
         if (requestId !== sizesRequestIdRef.current) return;
         setAvailableSizes(res.sizes ?? []);
+        setLoadingSizes(false);
       } catch {
         if (requestId !== sizesRequestIdRef.current) return;
         setAvailableSizes([]);
+        setLoadingSizes(false);
       }
     };
 
@@ -766,6 +770,7 @@ export function ProductUploadForm({
 
                   <p className="text-sm font-bold text-muted">সাইজ বাছাই করুন</p>
                   <div className="flex flex-wrap gap-2">
+                    {loadingSizes && <span className="text-sm text-muted">সাইজ লোড হচ্ছে…</span>}
                     {availableSizes.map((size) => {
                       const isSelected = variant.sizes.some(
                         (s) => s.size_id === size.id

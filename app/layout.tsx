@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { FooterGate } from "@/components/layout/FooterGate";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { BRAND } from "@/lib/constants";
 import "./globals.css";
 
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jakarta.variable} ${hind.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-[72px] lg:pb-0">
+        <NavigationProgress />
         <Header />
         <main className="flex-1">{children}</main>
         <FooterGate>

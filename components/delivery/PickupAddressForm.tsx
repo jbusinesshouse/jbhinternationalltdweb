@@ -24,7 +24,7 @@ export function PickupAddressForm() {
   const [enabled, setEnabled] = useState(false);
   const [eligible, setEligible] = useState(false);
   const [store, setStore] = useState<PickupStore | null>(null);
-  const [form, setForm] = useState({ contact_name: "", contact_number: "", secondary_contact: "", address: "" });
+  const [form, setForm] = useState({ contact_name: "", contact_number: "", address: "" });
   const [location, setLocation] = useState<CourierLocation>(emptyCourierLocation());
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
@@ -35,7 +35,6 @@ export function PickupAddressForm() {
     setForm({
       contact_name: s.contact_name,
       contact_number: s.contact_number,
-      secondary_contact: s.secondary_contact ?? "",
       address: s.address,
     });
     setLocation({ city_id: s.city_id, zone_id: s.zone_id, area_id: s.area_id });
@@ -72,7 +71,6 @@ export function PickupAddressForm() {
       const res = await savePickupStore({
         contact_name: form.contact_name.trim(),
         contact_number: form.contact_number.trim(),
-        secondary_contact: form.secondary_contact.trim() || null,
         address: form.address.trim(),
         city_id: location.city_id,
         zone_id: location.zone_id,
@@ -139,14 +137,6 @@ export function PickupAddressForm() {
               placeholder="মোবাইল নম্বর * (01XXXXXXXXX)"
               value={form.contact_number}
               onChange={(e) => setForm((f) => ({ ...f, contact_number: e.target.value }))}
-              className={inputClass}
-            />
-            <input
-              disabled={locked}
-              inputMode="tel"
-              placeholder="বিকল্প নম্বর (ঐচ্ছিক)"
-              value={form.secondary_contact}
-              onChange={(e) => setForm((f) => ({ ...f, secondary_contact: e.target.value }))}
               className={inputClass}
             />
             {locked ? null : (

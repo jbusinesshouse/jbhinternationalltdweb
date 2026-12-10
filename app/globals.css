@@ -92,3 +92,12 @@ html {
 .rich-text-editor ol ul {
   margin: 0.25rem 0;
 }
+
+@keyframes loading-bar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+.loading-bar {
+  animation: loading-bar 1.1s ease-in-out infinite;
+}

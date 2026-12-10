@@ -526,23 +526,19 @@ export function CheckoutForm({
               </p>
             )}
             <h3 className="text-lg font-extrabold">যোগাযোগ</h3>
-            {(["full_name", "phone", "email"] as const).map((key) => (
+            {(["full_name", "phone"] as const).map((key) => (
               <input
                 key={key}
-                required={key !== "email"}
+                required
                 placeholder={
-                  key === "full_name"
-                    ? "পুরো নাম *"
-                    : key === "phone"
-                      ? "মোবাইল নম্বর * (01XXXXXXXXX)"
-                      : "ইমেইল (ঐচ্ছিক)"
+                  key === "full_name" ? "পুরো নাম *" : "মোবাইল নম্বর * (01XXXXXXXXX)"
                 }
                 value={form[key]}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, [key]: e.target.value }))
                 }
-                type={key === "phone" ? "tel" : key === "email" ? "email" : "text"}
-                autoComplete={key === "full_name" ? "name" : key === "phone" ? "tel" : "email"}
+                type={key === "phone" ? "tel" : "text"}
+                autoComplete={key === "full_name" ? "name" : "tel"}
                 // A guest's verified number can only be changed via "নম্বর পরিবর্তন".
                 readOnly={key === "phone" && guestVerified}
                 className={inputClass}
