@@ -58,6 +58,8 @@ export type EarningsSummary = {
   sales: {
     delivered_orders: number;
     total_sold: number;
+    /** Sold before Pathao: paid to the seller directly, not withdrawable. */
+    direct_total?: number;
     this_month: { delivered_orders: number; total_sold: number };
   };
   open_withdrawal: Withdrawal | null;

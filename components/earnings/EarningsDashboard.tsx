@@ -216,6 +216,12 @@ export function EarningsDashboard() {
             <p className="mt-1 text-xl font-extrabold">{formatBdt(sales.this_month.total_sold)}</p>
           </div>
         </div>
+        {(sales.direct_total ?? 0) > 0 && (
+          <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-sm">
+            মোট বিক্রির মধ্যে <strong>{formatBdt(sales.direct_total ?? 0)}</strong> আগের অর্ডারের, যার টাকা আপনি ক্রেতার কাছ থেকে
+            সরাসরি পেয়েছেন। এটি তোলা যাবে না।
+          </p>
+        )}
         <p className="mt-3 text-xs text-muted">
           শুধু ডেলিভারি হওয়া অর্ডার গোনা হয়। টাকার হিসাব আপনার পণ্যের দামে, JBH সার্ভিস চার্জ ও ডেলিভারি চার্জ ছাড়া।
         </p>

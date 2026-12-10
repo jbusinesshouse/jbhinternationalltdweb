@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/ui/PageElements";
 import { apiRequest } from "@/lib/api";
-import { calcOrderItemCount, calcOrderTotal, formatBdt, formatDate } from "@/lib/utils";
+import { calcOrderItemCount, calcSellerTotal, formatBdt, formatDate } from "@/lib/utils";
 
 type OrderItem = {
   quantity: number;
   price_snapshot: number;
+  base_price_snapshot?: number | null;
   product_name_snapshot: string;
 };
 
@@ -144,7 +145,7 @@ export function SalesList({ embedded = false }: { embedded?: boolean }) {
     // Cancelled orders are not sales.
     const totalRevenue = orders
       .filter((o) => o.status?.toLowerCase() !== "cancelled")
-      .reduce((sum, o) => sum + calcOrderTotal(o.order_items), 0);
+      .reduce((sum, o) => sum + calcSellerTotal(o.order_items), 0);
     const activeCount = orders.filter(
       (o) =>
         !["completed", "cancelled"].includes(o.status?.toLowerCase() ?? "")
@@ -291,7 +292,7 @@ export function SalesList({ embedded = false }: { embedded?: boolean }) {
       ) : (
         <div className="flex flex-col gap-3">
           {filtered.map((order) => {
-            const total = calcOrderTotal(order.order_items);
+            const total = calcSellerTotal(order.order_items);
             const itemCount = calcOrderItemCount(order.order_items);
             const firstProduct =
               order.order_items?.[0]?.product_name_snapshot ?? "অর্ডার";

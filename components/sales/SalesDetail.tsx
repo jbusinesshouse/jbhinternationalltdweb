@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Card, PageHeader, StatusBadge } from "@/components/ui/PageElements";
 import { apiRequest } from "@/lib/api";
-import { calcOrderItemCount, calcOrderTotal, formatBdt, formatDate } from "@/lib/utils";
+import { calcOrderItemCount, calcOrderTotal, calcSellerTotal, formatBdt, formatDate, sellerUnitPrice } from "@/lib/utils";
 import { PublicShipment, SHIPMENT_STATUS_LABEL } from "@/lib/courier";
 import {
   CANCELLED_BY_LABEL,
@@ -43,6 +43,7 @@ function whatsappNumber(phone: string): string | null {
 type OrderItem = {
   quantity: number;
   price_snapshot: number;
+  base_price_snapshot?: number | null;
   product_name_snapshot: string;
   product_variants?: { color?: string } | null;
   product_sizes?: { size?: string } | null;
@@ -318,7 +319,9 @@ export function SalesDetail({ orderId }: { orderId: string }) {
 
   const status = order.status?.toLowerCase();
   const isOpen = status !== "cancelled" && status !== "completed";
-  const total = calcOrderTotal(order.order_items);
+  // The seller sees their own price; the buyer pays it plus the JBH service charge.
+  const total = calcSellerTotal(order.order_items);
+  const buyerTotal = calcOrderTotal(order.order_items);
   const itemCount = calcOrderItemCount(order.order_items);
   const shortId = order.id.slice(0, 8).toUpperCase();
 
@@ -331,7 +334,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
       : null;
   const pendingStep = nextStep && nextStep.status === pendingStatus ? nextStep : null;
   const deliveryFee = Number(order.delivery_fee) || 0;
-  const amountToCollect = total + deliveryFee;
+  const amountToCollect = buyerTotal + deliveryFee;
   const waNumber = whatsappNumber(order.phone);
 
   return (
@@ -412,11 +415,11 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                       )}
                     </div>
                     <p className="mt-1 text-sm text-muted">
-                      {formatBdt(Number(item.price_snapshot))} × {item.quantity.toLocaleString("bn-BD")}
+                      {formatBdt(sellerUnitPrice(item))} × {item.quantity.toLocaleString("bn-BD")}
                     </p>
                   </div>
                   <p className="shrink-0 font-semibold text-foreground">
-                    {formatBdt(item.price_snapshot * item.quantity)}
+                    {formatBdt(sellerUnitPrice(item) * item.quantity)}
                   </p>
                 </div>
               ))}
@@ -573,7 +576,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                 <p className="text-xl font-extrabold text-[#C2410C]">{formatBdt(amountToCollect)}</p>
                 {deliveryFee > 0 && (
                   <p className="text-xs text-muted">
-                    পণ্য {formatBdt(total)} + ডেলিভারি {formatBdt(deliveryFee)}
+                    পণ্য {formatBdt(buyerTotal)} + ডেলিভারি {formatBdt(deliveryFee)}
                   </p>
                 )}
               </div>
