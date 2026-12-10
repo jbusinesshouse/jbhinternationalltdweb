@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/sign-in", "/sign-up"],
+      disallow: ["/sign-in", "/sign-up", "/forgot-password"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

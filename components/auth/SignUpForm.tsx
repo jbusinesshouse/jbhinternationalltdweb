@@ -5,6 +5,7 @@ import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { errorBoxClass, inputClass, labelClass } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { DISTRICTS, getUpazilasForDistrict } from "@/lib/bdLocations";
 import { LINKS } from "@/lib/constants";
 import { apiRequest } from "@/lib/api";
@@ -392,11 +393,11 @@ export function SignUpForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="su-pass" className={labelClass}>পাসওয়ার্ড *</label>
-          <input id="su-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} autoComplete="new-password" required minLength={6} />
+          <PasswordInput id="su-pass" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={6} />
         </div>
         <div>
           <label htmlFor="su-pass2" className={labelClass}>পাসওয়ার্ড আবার *</label>
-          <input id="su-pass2" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} autoComplete="new-password" required minLength={6} />
+          <PasswordInput id="su-pass2" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required minLength={6} />
         </div>
       </div>
 

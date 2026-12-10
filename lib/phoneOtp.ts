@@ -111,3 +111,22 @@ export function confirmPhoneChange(phone: string, otp: string) {
     body: { phone, otp },
   });
 }
+
+// --- Forgot password ---
+
+export function requestPasswordResetOtp(phone: string) {
+  return apiRequest<OtpSent>("/auth/password/otp", { method: "POST", auth: false, body: { phone } });
+}
+
+export function verifyPasswordResetOtp(phone: string, otp: string) {
+  return apiRequest<{ ok: boolean }>("/auth/password/verify", { method: "POST", auth: false, body: { phone, otp } });
+}
+
+/** Sets the new password and returns the email to sign in with. */
+export function resetPasswordWithOtp(phone: string, otp: string, password: string) {
+  return apiRequest<{ email: string }>("/auth/password/reset", {
+    method: "POST",
+    auth: false,
+    body: { phone, otp, password },
+  });
+}

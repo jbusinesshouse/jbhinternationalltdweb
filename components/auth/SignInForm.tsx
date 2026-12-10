@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { authErrorMessage, errorBoxClass, inputClass, labelClass } from "@/components/ui/form";
 import { safeNextPath } from "@/lib/safeRedirect";
 import { createClient } from "@/lib/supabase/client";
@@ -65,15 +66,18 @@ export function SignInForm() {
 
       <div>
         <label htmlFor="password" className={labelClass}>পাসওয়ার্ড</label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
           placeholder="আপনার পাসওয়ার্ড"
           autoComplete="current-password"
         />
+        <p className="mt-2 text-right text-sm">
+          <Link href="/forgot-password" className="font-bold text-primary-strong hover:underline">
+            পাসওয়ার্ড ভুলে গেছেন?
+          </Link>
+        </p>
       </div>
 
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
