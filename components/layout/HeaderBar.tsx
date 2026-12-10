@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import type { User } from "@supabase/supabase-js";
 import { AccountMenu } from "@/components/layout/AccountMenu";
-import { BagIcon, BellIcon, ChatIcon } from "@/components/ui/icons";
+import { BagIcon, BellIcon, ChatIcon, WalletIcon } from "@/components/ui/icons";
+import { isSellerAccount } from "@/lib/accountType";
 import { SearchBar } from "@/components/ui/SearchBar";
 import type { Category } from "@/lib/categories";
 import { LINKS } from "@/lib/constants";
@@ -88,6 +89,9 @@ export function HeaderBar({ user, profile, categories }: HeaderBarProps) {
               <>
                 <HeaderAction href="/messages" label="মেসেজ"><ChatIcon /></HeaderAction>
                 <HeaderAction href="/orders" label="অর্ডার"><BagIcon /></HeaderAction>
+                {isSellerAccount(profile?.store_type) && (
+                  <HeaderAction href="/earnings" label="আয়"><WalletIcon /></HeaderAction>
+                )}
                 <Link
                   href="/notifications"
                   aria-label="নোটিফিকেশন"

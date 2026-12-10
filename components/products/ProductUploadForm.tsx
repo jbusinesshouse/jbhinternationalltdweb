@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +22,7 @@ import {
   moqValidationMessage,
 } from "@/lib/moqRules";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
-import { fetchCourierEnabled } from "@/lib/courier";
+import { fetchCourierEnabled, fetchPickupStore } from "@/lib/courier";
 import type { UserProfile } from "@/lib/profile";
 import { categoryLabel } from "@/lib/labels";
 import { buyerPriceServiceChargeHint } from "@/lib/serviceCharge";
@@ -109,6 +110,23 @@ export function ProductUploadForm({
       alive = false;
     };
   }, []);
+  // New products need a submitted Pathao pickup address first (every order ships with Pathao).
+  const [pickupNeeded, setPickupNeeded] = useState(false);
+  useEffect(() => {
+    if (productId) return;
+    let alive = true;
+    fetchPickupStore()
+      .then((res) => {
+        const ok = res.store && res.store.status !== "rejected" && res.store.status !== "disabled";
+        if (alive) setPickupNeeded(Boolean(res.enabled) && !ok);
+      })
+      .catch(() => {
+        // The API enforces the rule on upload anyway.
+      });
+    return () => {
+      alive = false;
+    };
+  }, [productId]);
   const [hadWeight, setHadWeight] = useState(false);
   const [description, setDescription] = useState("");
   const [variants, setVariants] = useState<Variant[]>([]);
@@ -338,8 +356,9 @@ export function ProductUploadForm({
       return "আপনার অ্যাকাউন্ট ফ্রিজ করা আছে, এখন পণ্য আপলোড করা যাবে না।";
     }
     if (profile?.status === "restricted") {
-      return "আপনার অ্যাকাউন্ট যাচাইয়ের অপেক্ষায় আছে, এখন পণ্য আপলোড করা যাবে না।";
+      return "আপনার অ্যাকাউন্ট সীমিত (restricted) করা আছে, এখন পণ্য আপলোড করা যাবে না।";
     }
+    if (pickupNeeded) return "পণ্য আপলোডের আগে আপনার Pathao পিকআপ ঠিকানা দিন।";
     if (!mainImage) return "প্রধান ছবি দিন।";
     if (!name.trim()) return "পণ্যের নাম দিন।";
     if (!parentCategoryId) return "ক্যাটাগরি বাছাই করুন।";
@@ -494,7 +513,8 @@ export function ProductUploadForm({
     (!productId &&
       (!isProductListingAccount(profile?.store_type) ||
         profile?.status === "freeze" ||
-        profile?.status === "restricted"));
+        profile?.status === "restricted" ||
+        pickupNeeded));
 
   const submitLabel = productId
     ? submitting
@@ -508,7 +528,9 @@ export function ProductUploadForm({
           ? "অ্যাকাউন্ট ফ্রিজ করা"
           : profile?.status === "restricted"
             ? "আপলোড বন্ধ আছে"
-            : "পণ্য আপলোড করুন";
+            : pickupNeeded
+              ? "আগে পিকআপ ঠিকানা দিন"
+              : "পণ্য আপলোড করুন";
 
   return (
     <div>
@@ -516,6 +538,20 @@ export function ProductUploadForm({
         title={productId ? "পণ্য এডিট করুন" : "নতুন পণ্য আপলোড"}
         description={productId ? "পণ্যের তথ্য আপডেট করুন" : "আপনার দোকানে নতুন পণ্য যোগ করুন"}
       />
+      {!productId && pickupNeeded && (
+        <div role="status" className="mb-4 rounded-2xl bg-[#FFF1D6] px-4 py-4 text-sm text-[#8A4B00]">
+          <p className="font-bold">আগে পিকআপ ঠিকানা দিন</p>
+          <p className="mt-1">
+            প্রতিটি অর্ডার Pathao হোম ডেলিভারিতে যায়। Pathao যেখান থেকে পার্সেল নেবে সেই ঠিকানা না দেওয়া পর্যন্ত নতুন পণ্য আপলোড করা যাবে না।
+          </p>
+          <Link
+            href="/pickup-address"
+            className="mt-3 inline-flex rounded-xl bg-primary px-4 py-2 font-bold text-primary-ink hover:bg-primary-dark"
+          >
+            পিকআপ ঠিকানা দিন
+          </Link>
+        </div>
+      )}
       <Card>
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
           {!productId && (

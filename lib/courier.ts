@@ -34,17 +34,41 @@ export async function fetchCourierEnabled(): Promise<boolean> {
   }
 }
 
-/** Courier offered for this product? False on any error (checkout then works as before). */
-export async function fetchCourierAvailable(productId: string): Promise<boolean> {
+export type CourierAvailability = {
+  /** Pathao can deliver this product (its seller's pickup store is active). */
+  available: boolean;
+  /** Pathao is on, so every order must use it: not available = cannot be ordered yet. */
+  required: boolean;
+  message?: string;
+};
+
+export const SELLER_NOT_READY_TEXT =
+  "এই বিক্রেতার Pathao ডেলিভারি এখনো চালু হয়নি, তাই পণ্যটি এখন অর্ডার করা যাবে না। কিছুদিন পর আবার দেখুন।";
+
+/** Courier status for a product, or null when it could not be checked (the API still enforces the rule). */
+export async function fetchCourierAvailability(
+  productId: string,
+  next?: { revalidate?: number | false }
+): Promise<CourierAvailability | null> {
   try {
-    const res = await apiRequest<{ available: boolean }>(
+    const res = await apiRequest<Partial<CourierAvailability>>(
       `/delivery/availability/${encodeURIComponent(productId)}`,
-      { auth: false }
+      { auth: false, ...(next ? { next } : {}) }
     );
-    return Boolean(res.available);
+    return {
+      available: Boolean(res.available),
+      required: Boolean(res.required),
+      message: res.message,
+    };
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** Message to show when a product cannot be ordered because of delivery, else null. */
+export function orderingBlockedMessage(a: CourierAvailability | null): string | null {
+  if (!a || !a.required || a.available) return null;
+  return a.message || SELLER_NOT_READY_TEXT;
 }
 
 export async function fetchCourierCities(): Promise<CourierCity[]> {

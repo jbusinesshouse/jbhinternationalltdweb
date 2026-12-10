@@ -36,6 +36,8 @@ type ProductOrderActionsProps = {
   productVariants: ProductVariantOption[];
   userId: string | null;
   buyerProfile: Pick<UserProfile, "store_type" | "status"> | null;
+  /** Set when the product cannot be ordered yet (seller's Pathao delivery not ready). */
+  orderingBlocked?: string | null;
   /** Signed-out visitors may order as guests (SMS-verified phone). */
   guestCheckoutEnabled?: boolean;
 };
@@ -110,6 +112,7 @@ export function ProductOrderActions({
   userId,
   buyerProfile,
   guestCheckoutEnabled = false,
+  orderingBlocked = null,
 }: ProductOrderActionsProps) {
   const router = useRouter();
   const variants: ProductVariant[] = useMemo(
@@ -172,7 +175,7 @@ export function ProductOrderActions({
 
   const handleCheckout = () => {
     if (userId && !canOrderSignedIn) return;
-    if (!meetsMoq) return;
+    if (!meetsMoq || orderingBlocked) return;
 
     const payload = {
       product: {
@@ -329,6 +332,12 @@ export function ProductOrderActions({
         )}
       </div>
 
+      {orderingBlocked && (
+        <p role="status" className="rounded-2xl bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#8A4B00]">
+          {orderingBlocked}
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-3">
         {!userId && !guestCheckoutEnabled ? (
           <a
@@ -341,7 +350,7 @@ export function ProductOrderActions({
           <button
             type="button"
             onClick={handleCheckout}
-            disabled={!canOrder || !meetsMoq || variants.length === 0}
+            disabled={!canOrder || !meetsMoq || variants.length === 0 || Boolean(orderingBlocked)}
             className="h-[54px] flex-[1_1_220px] rounded-2xl bg-primary text-[17px] font-extrabold text-primary-ink transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-45"
           >
             {checkoutLabel}

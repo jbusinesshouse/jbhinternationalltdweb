@@ -8,7 +8,6 @@ import {
   BellIcon,
   BoxIcon,
   ChatIcon,
-  DashboardIcon,
   HelpIcon,
   LinkIcon,
   MegaphoneIcon,
@@ -16,8 +15,8 @@ import {
   StarIcon,
   StoreIcon,
   UserIcon,
+  WalletIcon,
 } from "@/components/ui/icons";
-import { isSellerAccount } from "@/lib/accountType";
 import type { UserProfile } from "@/lib/profile";
 
 type NavItem = {
@@ -35,9 +34,9 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/account", label: "আমার অ্যাকাউন্ট", Icon: StoreIcon },
   { href: "/messages", label: "মেসেজ", Icon: ChatIcon },
   { href: "/notifications", label: "নোটিফিকেশন", Icon: BellIcon },
-  { href: "/hub", label: "হাব", Icon: DashboardIcon },
-  { href: "/orders", label: "আমার অর্ডার", Icon: BagIcon },
-  { href: "/sales", label: "বিক্রি ও অর্ডার", Icon: BoxIcon, roles: ["wholesale", "retail"] },
+  { href: "/orders", label: "অর্ডার", Icon: BagIcon },
+  { href: "/earnings", label: "আয় ও টাকা তোলা", Icon: WalletIcon, roles: ["wholesale", "retail"] },
+  { href: "/payment-methods", label: "পেমেন্ট মাধ্যম", Icon: BoxIcon, roles: ["wholesale", "retail"] },
   { href: "/pickup-address", label: "কুরিয়ার পিকআপ", Icon: StoreIcon, roles: ["wholesale", "retail"], sellerOnly: true },
   { href: "/product-upload", label: "নতুন পণ্য", Icon: PlusIcon, roles: ["wholesale", "retail"], sellerOnly: true },
   { href: "/advertise-product", label: "পণ্যের বিজ্ঞাপন", Icon: MegaphoneIcon, roles: ["wholesale"] },
@@ -48,15 +47,12 @@ const NAV_ITEMS: NavItem[] = [
 
 function visibleItems(profile: Pick<UserProfile, "store_type" | "status">) {
   const isActive = profile.status === "active";
-  const seller = isSellerAccount(profile.store_type);
   return NAV_ITEMS.filter((item) => {
     // An unknown (NULL) type sees no role-restricted items.
     if (item.roles && (!profile.store_type || !item.roles.includes(profile.store_type))) return false;
     if (item.sellerOnly && !isActive) return false;
     return true;
-  }).map((item) =>
-    item.href === "/hub" && seller ? { ...item, label: "সেলার হাব" } : item
-  );
+  });
 }
 
 function useIsActive() {

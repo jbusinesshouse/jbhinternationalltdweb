@@ -37,10 +37,12 @@ import {
 import { saveGuestAddress, saveGuestOrder, useGuestAddress } from "@/lib/guestStore";
 import {
   CourierLocation,
+  CourierAvailability,
   CourierQuote,
   emptyCourierLocation,
-  fetchCourierAvailable,
+  fetchCourierAvailability,
   fetchCourierQuote,
+  orderingBlockedMessage,
 } from "@/lib/courier";
 
 type AddressMode = "store" | "saved" | "custom";
@@ -199,8 +201,13 @@ export function CheckoutForm({
     0
   );
 
-  // --- Pathao courier (only when the API has it switched on) ---
-  const [courierEnabled, setCourierEnabled] = useState(false);
+  // --- Pathao courier: required for every order while the API has it switched on ---
+  const [courierAvailability, setCourierAvailability] = useState<CourierAvailability | null>(null);
+  /** False until the availability check has finished (successfully or not). */
+  const [courierChecked, setCourierChecked] = useState(false);
+  const courierEnabled = Boolean(courierAvailability?.available);
+  /** Seller's Pathao delivery isn't ready: this product cannot be ordered yet. */
+  const orderingBlocked = orderingBlockedMessage(courierAvailability);
   const [courierLocation, setCourierLocation] = useState<CourierLocation>(emptyCourierLocation());
   const [quoteResult, setQuoteResult] = useState<{ key: string; quote: CourierQuote } | null>(null);
   const [quoteNonce, setQuoteNonce] = useState(0);
@@ -210,7 +217,10 @@ export function CheckoutForm({
 
   useEffect(() => {
     if (!productId) return;
-    void fetchCourierAvailable(productId).then(setCourierEnabled);
+    void fetchCourierAvailability(productId).then((a) => {
+      setCourierAvailability(a);
+      setCourierChecked(true);
+    });
   }, [productId]);
 
   // A quote is tied to the exact inputs it was computed for; stale results are ignored.
@@ -252,10 +262,10 @@ export function CheckoutForm({
   const quoting = quoteKey !== null && courierQuote === null;
 
   const courierFee = courierQuote?.available ? courierQuote.delivery_fee : 0;
-  // Seller hasn't set up pickup etc. → order proceeds as before (seller arranges delivery).
-  const courierUnavailableForProduct =
+  // No home delivery to the chosen area, etc.: the buyer must pick another area (no manual fallback).
+  const courierUnavailableForArea =
     courierQuote !== null && !courierQuote.available && courierQuote.reason !== "error";
-  const useCourier = courierEnabled && !courierUnavailableForProduct;
+  const useCourier = courierEnabled;
 
   const storeSnapshot = useMemo(() => {
     if (!profile?.district || !profile?.address) return null;
@@ -305,6 +315,18 @@ export function CheckoutForm({
       setFormError("আগে পণ্যের পরিমাণ বাছাই করুন।");
       return;
     }
+    if (!courierChecked) {
+      setFormError("ডেলিভারির তথ্য লোড হচ্ছে, একটু অপেক্ষা করুন।");
+      return;
+    }
+    if (!courierAvailability) {
+      setFormError("ডেলিভারির তথ্য লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।");
+      return;
+    }
+    if (orderingBlocked) {
+      setFormError(orderingBlocked);
+      return;
+    }
     if (!form.full_name.trim() || !form.phone.trim()) {
       setFormError("নাম ও মোবাইল নম্বর দিতে হবে।");
       return;
@@ -339,6 +361,10 @@ export function CheckoutForm({
         return;
       }
       if (!courierQuote?.available) {
+        if (courierUnavailableForArea && courierQuote && !courierQuote.available) {
+          setFormError(courierQuote.message);
+          return;
+        }
         setFormError(
           quoting ? "ডেলিভারি চার্জ হিসাব হচ্ছে, একটু অপেক্ষা করুন।" : "ডেলিভারি চার্জ পাওয়া যায়নি। আবার চেষ্টা করুন।"
         );
@@ -682,12 +708,16 @@ export function CheckoutForm({
                 )}
                 {!quoting && courierQuote && !courierQuote.available && (
                   <p className="mt-3 text-sm text-[#8A4B00]">
-                    {courierUnavailableForProduct
-                      ? `${courierQuote.message} (বিক্রেতা নিজে ডেলিভারির ব্যবস্থা করবেন)`
-                      : courierQuote.message}
+                    {courierQuote.message}
                   </p>
                 )}
               </div>
+            )}
+
+            {orderingBlocked && (
+              <p role="status" className="rounded-xl bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#8A4B00]">
+                {orderingBlocked}
+              </p>
             )}
 
             {formError && (
@@ -701,7 +731,7 @@ export function CheckoutForm({
             )}
             <Button
               type="submit"
-              disabled={submitting || (isGuest && !guestVerified)}
+              disabled={submitting || (isGuest && !guestVerified) || Boolean(orderingBlocked)}
               size="lg"
               className="w-full"
             >

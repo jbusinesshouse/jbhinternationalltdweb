@@ -1,8 +1,9 @@
-import { HubContent } from "@/components/hub/HubContent";
+import { redirect } from "next/navigation";
+import { isSellerAccount } from "@/lib/accountType";
 import { getAuthSession } from "@/lib/auth";
 
+/** The Hub was retired: sellers land on Earnings, everyone else on Orders. */
 export default async function HubPage() {
   const { profile } = await getAuthSession();
-  if (!profile) return null;
-  return <HubContent profile={profile} />;
+  redirect(isSellerAccount(profile?.store_type) ? "/earnings" : "/orders");
 }

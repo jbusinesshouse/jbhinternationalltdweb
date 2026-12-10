@@ -114,8 +114,8 @@ export function HomeHero({ categories, showcase, user, profile }: HomeHeroProps)
           <p className="text-sm leading-relaxed text-[#C9D3E6]">
             পণ্য আপলোড করুন, অর্ডার নিন, বিজ্ঞাপন দিন — ওয়েবসাইট ও অ্যাপ দুটো থেকেই।
           </p>
-          <Link href={isSeller ? "/hub" : "/sign-up"} className="font-bold text-[#FFB27A] hover:text-white">
-            {isSeller ? "সেলার হাব →" : "সেলার অ্যাকাউন্ট খুলুন →"}
+          <Link href={isSeller ? "/orders" : "/sign-up"} className="font-bold text-[#FFB27A] hover:text-white">
+            {isSeller ? "অর্ডার দেখুন →" : "সেলার অ্যাকাউন্ট খুলুন →"}
           </Link>
         </div>
       </aside>

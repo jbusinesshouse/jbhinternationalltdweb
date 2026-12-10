@@ -114,7 +114,7 @@ function RefreshIcon({ spinning }: { spinning: boolean }) {
   );
 }
 
-export function SalesList() {
+export function SalesList({ embedded = false }: { embedded?: boolean }) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -194,23 +194,29 @@ export function SalesList() {
     return { all: orders.length, active, completed, cancelled };
   }, [orders]);
 
+  const refreshButton = (
+    <button
+      type="button"
+      onClick={handleRefresh}
+      disabled={refreshing}
+      className="inline-flex h-10 items-center gap-2 rounded-xl border-[1.5px] border-[#D1D5DB] bg-white px-4 text-sm font-bold text-foreground transition-colors hover:border-primary disabled:opacity-50"
+    >
+      <RefreshIcon spinning={refreshing} />
+      রিফ্রেশ
+    </button>
+  );
+
   return (
     <div>
-      <PageHeader
-        title="বিক্রি ও অর্ডার"
-        description="ক্রেতাদের পাঠানো অর্ডার এখান থেকে ম্যানেজ করুন"
-        action={
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border-[1.5px] border-[#D1D5DB] bg-white px-4 text-sm font-bold text-foreground transition-colors hover:border-primary disabled:opacity-50"
-          >
-            <RefreshIcon spinning={refreshing} />
-            রিফ্রেশ
-          </button>
-        }
-      />
+      {embedded ? (
+        <div className="mb-4 flex justify-end">{refreshButton}</div>
+      ) : (
+        <PageHeader
+          title="বিক্রি ও অর্ডার"
+          description="ক্রেতাদের পাঠানো অর্ডার এখান থেকে ম্যানেজ করুন"
+          action={refreshButton}
+        />
+      )}
 
       {!loading && orders.length > 0 && (
         <div className="mb-6 grid gap-3 sm:grid-cols-3">

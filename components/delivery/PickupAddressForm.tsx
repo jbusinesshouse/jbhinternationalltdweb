@@ -18,7 +18,7 @@ const inputClass =
 
 const LOCKED: PickupStore["status"][] = ["approved", "awaiting_pathao", "active"];
 
-/** Seller's Pathao pickup address (one per seller, available after the first product). */
+/** Seller's Pathao pickup address (one per seller; required before uploading new products). */
 export function PickupAddressForm() {
   const [loading, setLoading] = useState(true);
   const [enabled, setEnabled] = useState(false);

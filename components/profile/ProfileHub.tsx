@@ -94,21 +94,22 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
           ...(canUploadProducts
             ? [{ href: "/product-upload", label: "নতুন পণ্য আপলোড" }]
             : []),
-          // Retail sellers also receive orders.
-          ...(isListingAccount && !isSeller
-            ? [{ href: "/sales", label: "বিক্রি ও অর্ডার" }]
+          ...(isListingAccount
+            ? [
+                { href: "/earnings", label: "আয় ও টাকা তোলা" },
+                { href: "/payment-methods", label: "পেমেন্ট মাধ্যম (বিকাশ/নগদ/ব্যাংক)" },
+              ]
             : []),
           ...(canUploadProducts
             ? [{ href: "/pickup-address", label: "কুরিয়ার পিকআপ ঠিকানা" }]
             : []),
           ...(isSeller
             ? [
-                { href: "/sales", label: "বিক্রি ও অর্ডার" },
                 { href: "/featured-request", label: "ফিচার্ড স্টোর" },
                 { href: "/advertise-product", label: "পণ্যের বিজ্ঞাপন" },
               ]
             : []),
-          { href: "/orders", label: "আমার অর্ডার" },
+          { href: "/orders", label: "অর্ডার" },
         ],
       },
       {
@@ -121,7 +122,6 @@ export function ProfileHub({ userId, userEmail }: ProfileHubProps) {
       {
         title: "আরও",
         items: [
-          { href: "/hub", label: isListingAccount ? "সেলার হাব" : "হাব" },
           { href: "/content-creator-referral", label: "কনটেন্ট ক্রিয়েটর রেফারেল" },
           { href: "/support", label: "সাহায্য" },
           { href: "/about", label: "আমাদের সম্পর্কে" },

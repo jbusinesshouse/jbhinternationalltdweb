@@ -1,5 +1,6 @@
-import { SalesList } from "@/components/sales/SalesList";
+import { redirect } from "next/navigation";
 
+/** Sales now live under Orders. Detail pages (/sales/[id]) are unchanged. */
 export default function SalesPage() {
-  return <SalesList />;
+  redirect("/orders?tab=sales");
 }

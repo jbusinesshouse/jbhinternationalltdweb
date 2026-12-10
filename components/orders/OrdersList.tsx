@@ -18,7 +18,7 @@ type OrderRow = {
   }[];
 };
 
-export function OrdersList() {
+export function OrdersList({ embedded = false }: { embedded?: boolean }) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -39,7 +39,7 @@ export function OrdersList() {
 
   return (
     <div>
-      <PageHeader title="আমার অর্ডার" description="আপনার কেনা অর্ডারগুলো এখানে ট্র্যাক করুন" />
+      {!embedded && <PageHeader title="আমার অর্ডার" description="আপনার কেনা অর্ডারগুলো এখানে ট্র্যাক করুন" />}
       {loading ? (
         <p className="text-muted">লোড হচ্ছে...</p>
       ) : orders.length === 0 ? (

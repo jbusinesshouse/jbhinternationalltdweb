@@ -10,10 +10,10 @@ import {
   BellIcon,
   BoxIcon,
   ChatIcon,
-  DashboardIcon,
   LogoutIcon,
   PlusIcon,
   UserIcon,
+  WalletIcon,
 } from "@/components/ui/icons";
 import { isSellerAccount } from "@/lib/accountType";
 import { createClient } from "@/lib/supabase/client";
@@ -159,14 +159,14 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
           </div>
           <div className="flex flex-col py-2" onClick={() => setOpen(false)}>
             <Link role="menuitem" href="/profile" className={item}><UserIcon size={18} />প্রোফাইল</Link>
-            <Link role="menuitem" href="/orders" className={item}><BagIcon size={18} />আমার অর্ডার</Link>
+            <Link role="menuitem" href="/orders" className={item}><BagIcon size={18} />অর্ডার</Link>
             <Link role="menuitem" href="/messages" className={item}><ChatIcon size={18} />মেসেজ</Link>
             <Link role="menuitem" href="/notifications" className={item}><BellIcon size={18} />নোটিফিকেশন</Link>
             {isSeller && (
               <>
                 <div className="my-1 h-px bg-border" />
-                <Link role="menuitem" href="/hub" className={item}><DashboardIcon size={18} />সেলার হাব</Link>
-                <Link role="menuitem" href="/sales" className={item}><BoxIcon size={18} />বিক্রি ও অর্ডার</Link>
+                <Link role="menuitem" href="/earnings" className={item}><WalletIcon size={18} />আয় ও টাকা তোলা</Link>
+                <Link role="menuitem" href="/payment-methods" className={item}><BoxIcon size={18} />পেমেন্ট মাধ্যম</Link>
                 <Link role="menuitem" href="/product-upload" className={item}><PlusIcon size={18} />নতুন পণ্য</Link>
               </>
             )}

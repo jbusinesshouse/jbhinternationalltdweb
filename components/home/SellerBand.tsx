@@ -14,10 +14,10 @@ export function SellerBand({ isSeller }: { isSeller: boolean }) {
       </div>
       <div className="flex flex-wrap gap-3">
         <Link
-          href={isSeller ? "/hub" : "/sign-up"}
+          href={isSeller ? "/orders" : "/sign-up"}
           className="inline-flex h-[52px] items-center rounded-2xl bg-primary px-6 font-bold text-primary-ink hover:bg-primary-dark"
         >
-          {isSeller ? "সেলার হাবে যান" : "সেলার অ্যাকাউন্ট খুলুন"}
+          {isSeller ? "অর্ডার দেখুন" : "সেলার অ্যাকাউন্ট খুলুন"}
         </Link>
         <a
           href={LINKS.playStore}

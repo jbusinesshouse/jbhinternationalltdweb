@@ -8,6 +8,7 @@ import { ProductOrderActions } from "@/components/products/ProductOrderActions";
 import { jsonLdString } from "@/lib/jsonLd";
 import { getAuthSession } from "@/lib/auth";
 import { fetchGuestCheckoutEnabled } from "@/lib/guestCheckout";
+import { fetchCourierAvailability, orderingBlockedMessage } from "@/lib/courier";
 import { BRAND } from "@/lib/constants";
 import { bnNumber, bnPrice, categoryLabel, STORE_TYPE_LABEL } from "@/lib/labels";
 import { fetchProductById, fetchProductFeed } from "@/lib/products";
@@ -37,10 +38,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const [product, { user, profile }, guestCheckoutEnabled] = await Promise.all([
+  const [product, { user, profile }, guestCheckoutEnabled, courierAvailability] = await Promise.all([
     fetchProductById(id),
     getAuthSession(),
     fetchGuestCheckoutEnabled(),
+    fetchCourierAvailability(id, { revalidate: 60 }),
   ]);
   if (!product) notFound();
 
@@ -147,6 +149,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             userId={user?.id ?? null}
             buyerProfile={profile ? { store_type: profile.store_type, status: profile.status } : null}
             guestCheckoutEnabled={!user && guestCheckoutEnabled}
+            orderingBlocked={orderingBlockedMessage(courierAvailability)}
           />
         </div>
 

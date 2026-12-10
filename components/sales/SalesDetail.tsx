@@ -309,7 +309,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
     return (
       <div className="rounded-2xl border border-border bg-white p-8 text-center">
         <p className="font-bold">অর্ডারটি পাওয়া যায়নি</p>
-        <Button href="/sales" variant="outline" size="sm" className="mt-4">
+        <Button href="/orders?tab=sales" variant="outline" size="sm" className="mt-4">
           বিক্রির তালিকায় ফিরুন
         </Button>
       </div>
@@ -353,7 +353,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
         title="অর্ডারের বিবরণ"
         description={`অর্ডার #${shortId}`}
         action={
-          <Button href="/sales" variant="outline" size="sm">
+          <Button href="/orders?tab=sales" variant="outline" size="sm">
             <span className="flex items-center gap-1.5">
               <BackIcon />
               ফিরে যান

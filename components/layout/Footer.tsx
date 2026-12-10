@@ -14,7 +14,7 @@ const columns = [
   {
     title: "সেলার",
     links: [
-      { href: "/hub", label: "সেলার হাব" },
+      { href: "/earnings", label: "আয় ও টাকা তোলা" },
       { href: "/product-upload", label: "পণ্য আপলোড" },
       { href: "/advertise-product", label: "বিজ্ঞাপন দিন" },
     ],

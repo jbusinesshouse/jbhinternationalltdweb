@@ -10,6 +10,8 @@ const PROTECTED_PREFIXES = [
   "/hub",
   "/orders",
   "/sales",
+  "/earnings",
+  "/payment-methods",
   "/pickup-address",
   "/product-upload",
   "/edit-product",
