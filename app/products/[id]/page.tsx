@@ -55,7 +55,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   const descriptionHtml = sanitizeDescriptionHtml(product.description);
   const typeLabel = product.seller_store_type ? STORE_TYPE_LABEL[product.seller_store_type] : null;
-  const serviceChargePercent = Math.round((product.service_charge_rate ?? 0) * 100);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -111,7 +110,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {typeLabel} · {product.seller_store_type === "retail" ? "Retail" : "Wholesale"}
               </span>
             )}
-            <span className="rounded-full bg-[#F3F4F6] px-3 py-1 text-[13px] font-semibold">সার্ভিস চার্জসহ দাম</span>
           </div>
           <h1 className="text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">{product.name}</h1>
           <p className="-mt-2 text-sm text-muted">
@@ -125,11 +123,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               <p className="text-[34px] font-extrabold leading-none tracking-tight">
                 {bnPrice(product.price)} <span className="text-[15px] font-medium text-muted">/ পিস</span>
               </p>
-              {serviceChargePercent > 0 && (
-                <p className="mt-2 text-[13px] text-muted">
-                  বেস দাম {bnPrice(product.price_base)} + সার্ভিস চার্জ {bnPrice(product.service_charge_amount)} ({bnNumber(serviceChargePercent)}%)
-                </p>
-              )}
+              <p className="mt-2 text-[13px] text-muted">সার্ভিস চার্জসহ</p>
             </div>
             <span className="rounded-xl bg-white px-3.5 py-2 text-sm font-bold text-moq">
               সর্বনিম্ন অর্ডার (MOQ): {bnNumber(product.moq)} পিস
