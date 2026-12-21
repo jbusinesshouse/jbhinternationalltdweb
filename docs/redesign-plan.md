@@ -69,3 +69,18 @@ After each phase: run the checks, commit, and give a short note on what changed 
 - The active bottom tab is blue `rgb(0,122,255)` because that's what the app shows (React Navigation's default, since the app sets no theme). To switch to brand orange, change `--tab-active` in `globals.css`.
 - Filters stay in the URL, unlike the app's in-memory state, so filtered pages can be shared and indexed.
 - The website's old home hero, trust strip and seller band aren't in the app and are removed from the home page. The "become a seller" and app download links move to Profile and the desktop footer.
+
+## Progress
+
+| Phase | Status | Commit |
+|---|---|---|
+| 0 Plan, branch, baseline | done | `13f75a0` |
+| 1 Page frame | done | `13f75a0` |
+| 2 Home and /products catalogue | done | `b289f7d` |
+| 3 Search, store page (product card already done in 2) | next | |
+| 4–9 | to do | |
+
+Notes from phases 1–2:
+- To preview locally with real data, run `NEXT_PUBLIC_API_URL=https://api.jbhinternationallimited.com/api/v1 npx next dev -p 3005`. Read-only browsing only: place no orders and send no messages. The local `.env.local` points at `localhost:4000`, which isn't running.
+- The header and rails weren't sticky before because `html, body { overflow-x: hidden }` breaks sticky positioning. It's now `overflow-x: clip`.
+- Some sellers enter huge MOQ values (for example 1,84,24,88,662); that's data, not a display bug.
