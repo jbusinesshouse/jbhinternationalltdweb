@@ -16,7 +16,7 @@ import type { SellerListItem } from "@/lib/sellers";
 
 type Feed = { products: ProductFeedItem[]; organicIds: string[]; nextOffset: number };
 
-type Viewer = { signedIn: boolean; isSeller: boolean; isWholesale: boolean };
+type Viewer = { signedIn: boolean; isSeller: boolean };
 
 /** Page frame: the app's single column on phones; on desktop a sticky shortcuts rail on the left. */
 export function CatalogFrame({ viewer, children }: { viewer: Viewer; children: ReactNode }) {
@@ -28,7 +28,7 @@ export function CatalogFrame({ viewer, children }: { viewer: Viewer; children: R
         </div>
       </aside>
       <div className="flex min-w-0 flex-col gap-3.5">
-        {viewer.isWholesale && <MarketBanner />}
+        <MarketBanner />
         {children}
       </div>
     </div>

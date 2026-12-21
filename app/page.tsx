@@ -20,7 +20,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
   const viewer = {
     signedIn: Boolean(user),
     isSeller: isSellerAccount(profile?.store_type),
-    isWholesale: profile?.store_type === "wholesale",
   };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.jbhinternationallimited.com";

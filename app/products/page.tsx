@@ -51,7 +51,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       viewer={{
         signedIn: Boolean(user),
         isSeller: isSellerAccount(profile?.store_type),
-        isWholesale: profile?.store_type === "wholesale",
       }}
     />
   );
