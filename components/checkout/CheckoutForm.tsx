@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { trackPixel } from "@/lib/metaPixel";
 import {
   DeliveryAddressFormFields,
   AddressFormValues,
@@ -201,6 +202,20 @@ export function CheckoutForm({
     0
   );
 
+  // Meta Pixel: once per visit to checkout.
+  const checkoutTrackedRef = useRef(false);
+  useEffect(() => {
+    if (checkoutTrackedRef.current || !lineItems.length) return;
+    checkoutTrackedRef.current = true;
+    trackPixel("InitiateCheckout", {
+      content_type: "product",
+      content_ids: [parsed.product.id],
+      num_items: lineItems.reduce((s, i) => s + i.quantity, 0),
+      value: total,
+      currency: "BDT",
+    });
+  }, [parsed, lineItems, total]);
+
   // --- Pathao courier: required for every order while the API has it switched on ---
   const [courierAvailability, setCourierAvailability] = useState<CourierAvailability | null>(null);
   /** False until the availability check has finished (successfully or not). */
@@ -380,6 +395,20 @@ export function CheckoutForm({
       };
     }
 
+    // Item value only; the delivery charge goes to the courier.
+    const trackPurchase = (orderId?: string) =>
+      trackPixel(
+        "Purchase",
+        {
+          content_type: "product",
+          content_ids: [parsed.product.id],
+          num_items: totalQuantity,
+          value: total,
+          currency: "BDT",
+        },
+        orderId
+      );
+
     setSubmitting(true);
     try {
       const orderItems = lineItems.map((i) => ({
@@ -430,6 +459,7 @@ export function CheckoutForm({
             address: customForm.address,
           },
         });
+        trackPurchase(res.orderId);
         router.push(`/my-orders/${res.orderId}?new=1`);
         return;
       }
@@ -472,6 +502,7 @@ export function CheckoutForm({
         idempotencyKey: orderKeyRef.current.key,
         body: orderBody,
       });
+      trackPurchase(res.orderId);
       router.push(`/orders/${res.orderId}`);
     } catch (err: unknown) {
       // Fee changed between quote and order: refresh the quote so the buyer sees the new total.

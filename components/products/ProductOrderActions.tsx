@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { findOrCreateChatRoom } from "@/lib/chat";
 import { canChat } from "@/lib/accountStatus";
+import { trackPixel } from "@/lib/metaPixel";
 import {
   canPlaceOrders,
   getOrderBlockReason,
@@ -217,6 +218,7 @@ export function ProductOrderActions({
     });
     setLoading(false);
     if ("roomId" in result) {
+      trackPixel("Contact", { content_ids: [product.id], content_type: "product" });
       router.push(`/messages/${result.roomId}`);
     } else {
       alert(result.error);

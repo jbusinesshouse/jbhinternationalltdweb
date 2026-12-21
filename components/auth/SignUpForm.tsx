@@ -18,6 +18,7 @@ import {
   otpErrorMessage,
   requestSignupOtp,
 } from "@/lib/phoneOtp";
+import { trackPixel } from "@/lib/metaPixel";
 import { OtpCodeInput, useCountdown } from "@/components/auth/OtpCodeInput";
 
 export function SignUpForm() {
@@ -220,6 +221,8 @@ export function SignUpForm() {
       setLoading(false);
       return;
     }
+
+    trackPixel("CompleteRegistration");
 
     // The account exists from here on; anything below failing must not look like a signup failure.
     const supabase = createClient();

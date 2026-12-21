@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PixelViewContent } from "@/components/analytics/PixelViewContent";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { ProductImageGallery } from "@/components/products/ProductImageGallery";
 import { ProductOrderActions } from "@/components/products/ProductOrderActions";
@@ -76,6 +77,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-4 py-5 sm:px-6">
+      <PixelViewContent id={product.id} name={product.name} price={Number(product.price)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
 
       <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-sm text-muted">
