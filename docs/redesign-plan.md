@@ -65,6 +65,7 @@ After each phase: run the checks, commit, and give a short note on what changed 
 
 ## Decisions log
 
+- Product page on phones: no bottom tabs (the app opens it above the tabs); a fixed Text Seller / Order Now bar instead. Order Now checks the selection on tap and shows the app's message, as the app does with an alert.
 - Text matches the app screen by screen (rule 3, user request 2026-12-21). The app's banners and elements are kept too: the wholesale market banner, Promoted badges and the quick actions.
 - The active bottom tab is blue `rgb(0,122,255)` because that's what the app shows, and the user asked to keep it (React Navigation's default, since the app sets no theme). To switch to brand orange, change `--tab-active` in `globals.css`.
 - Filters stay in the URL, unlike the app's in-memory state, so filtered pages can be shared and indexed.
@@ -79,8 +80,9 @@ After each phase: run the checks, commit, and give a short note on what changed 
 | 2 Home and /products catalogue | done | `b289f7d` |
 | 2b App language on frame and home | done | `f3f669d` |
 | 3 Search, store page (product card already done in 2) | done | phase 3 commit |
-| 4 Product page | next | |
-| 5–9 | to do | |
+| 4 Product page | done | phase 4 commit |
+| 5 Checkout | next | |
+| 6–9 | to do | |
 
 Notes from phases 1–2:
 - To preview locally with real data, run `NEXT_PUBLIC_API_URL=https://api.jbhinternationallimited.com/api/v1 npx next dev -p 3005`. Read-only browsing only: place no orders and send no messages. The local `.env.local` points at `localhost:4000`, which isn't running.

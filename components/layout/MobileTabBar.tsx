@@ -57,6 +57,9 @@ export function MobileTabBar({ isSeller = false }: { isSeller?: boolean }) {
   const guestOrdersHref = useGuestOrdersHref();
   const tabs = TABS.filter((t) => !t.sellerOnly || isSeller);
 
+  // The product screen sits above the tabs in the app and has its own action bar.
+  if (pathname.startsWith("/products/")) return null;
+
   return (
     <nav
       aria-label="Main menu"

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type ProductImage = {
   image_url: string;
@@ -43,6 +43,15 @@ export function ProductImageGallery({
 }: ProductImageGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  /** Phone strip: keep the dots in step with the swiped image. */
+  const onStripScroll = () => {
+    const el = stripRef.current;
+    if (!el || !el.clientWidth) return;
+    const index = Math.round(el.scrollLeft / el.clientWidth);
+    if (index !== activeIndex) setActiveIndex(index);
+  };
 
   const goTo = useCallback(
     (index: number) => {
@@ -79,8 +88,8 @@ export function ProductImageGallery({
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center bg-surface text-muted">
-        ছবি নেই
+      <div className="flex h-[350px] items-center justify-center bg-white text-muted lg:aspect-square lg:h-auto lg:rounded-[14px]">
+        No image
       </div>
     );
   }
@@ -89,7 +98,45 @@ export function ProductImageGallery({
 
   return (
     <>
-      <div className="overflow-hidden rounded-[20px] border border-border bg-white">
+      {/* Phones: the app's full-width, 350px swipe strip with dots. */}
+      <div className="relative h-[350px] bg-white lg:hidden">
+        <div
+          ref={stripRef}
+          onScroll={onStripScroll}
+          className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((img, i) => (
+            <button
+              key={img.image_url}
+              type="button"
+              onClick={() => openLightbox(i)}
+              className="relative h-full w-full shrink-0 snap-center"
+              aria-label={`View image ${i + 1} full screen`}
+            >
+              <Image
+                src={img.image_url}
+                alt={`${productName} - image ${i + 1}`}
+                fill
+                className="object-cover"
+                priority={i === 0}
+                sizes="100vw"
+              />
+            </button>
+          ))}
+        </div>
+        {images.length > 1 && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
+            {images.map((img, i) => (
+              <span
+                key={img.image_url}
+                className={i === activeIndex ? "h-2.5 w-2.5 rounded-full bg-primary" : "h-2 w-2 rounded-full bg-white/50"}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-[14px] border border-card-border bg-white lg:block">
         <div className="group relative aspect-square bg-surface">
           <button
             type="button"
@@ -112,7 +159,7 @@ export function ProductImageGallery({
                 type="button"
                 onClick={() => goTo(activeIndex - 1)}
                 className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-foreground shadow-md opacity-0 transition-opacity hover:bg-white group-hover:opacity-100"
-                aria-label="আগের ছবি"
+                aria-label="Previous image"
               >
                 <ChevronLeft />
               </button>
@@ -120,7 +167,7 @@ export function ProductImageGallery({
                 type="button"
                 onClick={() => goTo(activeIndex + 1)}
                 className="absolute right-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-foreground shadow-md opacity-0 transition-opacity hover:bg-white group-hover:opacity-100"
-                aria-label="পরের ছবি"
+                aria-label="Next image"
               >
                 <ChevronRight />
               </button>
@@ -190,7 +237,7 @@ export function ProductImageGallery({
               type="button"
               onClick={closeLightbox}
               className="rounded-lg p-2 transition-colors hover:bg-white/10"
-              aria-label="বন্ধ করুন"
+              aria-label="Close"
             >
               <CloseIcon />
             </button>
@@ -223,7 +270,7 @@ export function ProductImageGallery({
                     goTo(activeIndex - 1);
                   }}
                   className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-4"
-                  aria-label="আগের ছবি"
+                  aria-label="Previous image"
                 >
                   <ChevronLeft />
                 </button>
@@ -234,7 +281,7 @@ export function ProductImageGallery({
                     goTo(activeIndex + 1);
                   }}
                   className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-4"
-                  aria-label="পরের ছবি"
+                  aria-label="Next image"
                 >
                   <ChevronRight />
                 </button>
