@@ -2,19 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BATCH_SIZE, ProductFeedItem } from "@/lib/productFeed";
+import { useGridColumns } from "@/components/catalog/catalogPrefs";
 import { ProductGrid } from "./ProductGrid";
 
 type ProductFeedSectionProps = {
   initialProducts: ProductFeedItem[];
   organicIds: string[];
   initialOffset: number;
+  emptyMessage?: string;
+  emptyHint?: string;
 };
 
 function FeedFooterLoader() {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-8">
       <div
-        className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent"
+        className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"
         aria-hidden
       />
       <p className="text-sm text-muted">আরও পণ্য লোড হচ্ছে…</p>
@@ -26,7 +29,10 @@ export function ProductFeedSection({
   initialProducts,
   organicIds,
   initialOffset,
+  emptyMessage,
+  emptyHint,
 }: ProductFeedSectionProps) {
+  const [columns] = useGridColumns();
   const [products, setProducts] = useState(initialProducts);
   const [offset, setOffset] = useState(initialOffset);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -119,7 +125,13 @@ export function ProductFeedSection({
 
   return (
     <div>
-      <ProductGrid products={products} priorityCount={5} />
+      <ProductGrid
+        products={products}
+        priorityCount={columns * 2}
+        columns={columns}
+        emptyMessage={emptyMessage}
+        emptyHint={emptyHint}
+      />
 
       {loadingMore && <FeedFooterLoader />}
 

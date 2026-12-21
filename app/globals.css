@@ -56,12 +56,12 @@ body {
   background: var(--surface);
   color: var(--foreground);
   font-family: var(--font-jakarta), var(--font-hind), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 :focus-visible {

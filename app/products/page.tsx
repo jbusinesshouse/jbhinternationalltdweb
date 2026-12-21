@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { CategoryFilter } from "@/components/products/CategoryFilter";
-import { ProductFeedSection } from "@/components/products/ProductFeedSection";
+import { ProductsView } from "@/components/catalog/CatalogViews";
+import { getAuthSession } from "@/lib/auth";
+import { isSellerAccount } from "@/lib/accountType";
 import { fetchCategories, fetchSubcategories } from "@/lib/categories";
+import { fetchActiveFeaturedStores } from "@/lib/featuredStores";
 import { categoryLabel } from "@/lib/labels";
 import { fetchInitialProductFeed, parseCatalogStoreType } from "@/lib/products";
 
@@ -15,16 +17,19 @@ type ProductsPageProps = {
   searchParams: Promise<{ category?: string; subcategory?: string; storeType?: string }>;
 };
 
+/** Same catalogue as the home Products tab; links from emails, Google and the app keep working. */
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
-  const categoryId = params.category;
-  const subcategoryId = params.subcategory;
+  const categoryId = params.category || undefined;
+  const subcategoryId = categoryId ? params.subcategory || undefined : undefined;
   const storeType = parseCatalogStoreType(params.storeType);
 
-  const [categories, subcategories, feed] = await Promise.all([
+  const [categories, subcategories, stores, feed, { user, profile }] = await Promise.all([
     fetchCategories(),
     fetchSubcategories(),
+    fetchActiveFeaturedStores(),
     fetchInitialProductFeed({ categoryId, subcategoryId, storeType }),
+    getAuthSession(),
   ]);
 
   const category = categories.find((c) => c.id === categoryId);
@@ -40,29 +45,22 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           : "সব পণ্য";
 
   return (
-    <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-          <p className="mt-1 text-sm text-muted">
-            সব দাম সার্ভিস চার্জসহ, প্রতি পিস
-          </p>
-        </div>
-      </div>
-
-      <CategoryFilter
-        categories={categories}
-        subcategories={subcategories}
-        selectedCategoryId={categoryId}
-        selectedSubcategoryId={subcategoryId}
-        storeType={storeType}
-      />
-
-      <ProductFeedSection
-        initialProducts={feed.products}
-        organicIds={feed.organicIds}
-        initialOffset={feed.nextOffset}
-      />
-    </div>
+    <ProductsView
+      basePath="/products"
+      heading={title}
+      headingLevel="h1"
+      categories={categories}
+      subcategories={subcategories}
+      categoryId={categoryId}
+      subcategoryId={subcategoryId}
+      storeType={storeType}
+      stores={stores}
+      feed={feed}
+      viewer={{
+        signedIn: Boolean(user),
+        isSeller: isSellerAccount(profile?.store_type),
+        isWholesale: profile?.store_type === "wholesale",
+      }}
+    />
   );
 }
