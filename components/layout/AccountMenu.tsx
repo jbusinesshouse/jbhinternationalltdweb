@@ -23,6 +23,8 @@ import { useGuestOrders } from "@/lib/guestStore";
 type AccountMenuProps = {
   user: User | null;
   profile: UserProfile | null;
+  /** "dark" = on the black header. */
+  tone?: "light" | "dark";
 };
 
 export function Avatar({
@@ -52,7 +54,9 @@ export function displayNameFor(user: User, profile: UserProfile | null) {
   return profile?.store_name || profile?.full_name || user.email?.split("@")[0] || "অ্যাকাউন্ট";
 }
 
-export function AccountMenu({ user, profile }: AccountMenuProps) {
+export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps) {
+  const dark = tone === "dark";
+  const plainLink = dark ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-foreground hover:bg-surface";
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -95,7 +99,7 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
         {hasGuestOrders && (
           <Link
             href="/my-orders"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-surface sm:h-11"
+            className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold sm:h-11 ${plainLink}`}
           >
             <BagIcon />
             <span className="hidden sm:inline">আমার অর্ডার</span>
@@ -103,13 +107,15 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
         )}
         <Link
           href="/sign-up"
-          className="hidden h-11 items-center rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-surface xl:inline-flex"
+          className={`hidden h-11 items-center rounded-xl px-3 text-sm font-semibold xl:inline-flex ${plainLink}`}
         >
           অ্যাকাউন্ট খুলুন
         </Link>
         <Link
           href="/sign-in"
-          className="inline-flex h-10 items-center rounded-xl bg-navy px-4 text-sm font-bold text-white transition-colors hover:bg-navy-dark sm:h-11"
+          className={`inline-flex h-10 items-center rounded-xl px-4 text-sm font-bold transition-colors sm:h-11 ${
+            dark ? "bg-primary text-white hover:bg-primary-dark" : "bg-navy text-white hover:bg-navy-dark"
+          }`}
         >
           সাইন ইন
         </Link>
@@ -140,7 +146,7 @@ export function AccountMenu({ user, profile }: AccountMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`অ্যাকাউন্ট মেনু — ${name}`}
-        className="flex items-center gap-2 rounded-xl p-1 pr-2 hover:bg-surface"
+        className={`flex items-center gap-2 rounded-xl p-1 pr-2 ${dark ? "text-white hover:bg-white/10" : "hover:bg-surface"}`}
       >
         <Avatar profile={profile} name={name} />
         <span className="hidden max-w-[130px] truncate text-sm font-semibold xl:block">{name}</span>

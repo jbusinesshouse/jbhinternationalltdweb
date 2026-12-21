@@ -3,25 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
+import { TabHomeIcon, TabMessageIcon, TabOrdersIcon, TabUserIcon, TabWalletIcon } from "@/components/ui/appIcons";
 import { getGuestOrders, GUEST_STORE_EVENT } from "@/lib/guestStore";
 import { createClient } from "@/lib/supabase/client";
-import { BagIcon, ChatIcon, GridIcon, HomeIcon, UserIcon } from "@/components/ui/icons";
 
-const tabs = [
-  { href: "/", label: "হোম", Icon: HomeIcon, match: (p: string) => p === "/" },
-  { href: "/products", label: "ক্যাটাগরি", Icon: GridIcon, match: (p: string) => p.startsWith("/products") || p.startsWith("/search") },
-  { href: "/messages", label: "মেসেজ", Icon: ChatIcon, match: (p: string) => p.startsWith("/messages") },
-  { href: "/orders", label: "অর্ডার", Icon: BagIcon, match: (p: string) => p.startsWith("/orders") || p.startsWith("/my-orders") },
-  { href: "/profile", label: "প্রোফাইল", Icon: UserIcon, match: (p: string) => p.startsWith("/profile") || p.startsWith("/account") },
+type Tab = {
+  href: string;
+  label: string;
+  Icon: ComponentType<{ size?: number }>;
+  match: (p: string) => boolean;
+  sellerOnly?: boolean;
+};
+
+/** The app's bottom tabs: Home · Messages · Orders · Earnings (sellers) · Profile. */
+const TABS: Tab[] = [
+  { href: "/", label: "হোম", Icon: TabHomeIcon, match: (p) => p === "/" || p.startsWith("/products") || p.startsWith("/search") || p.startsWith("/store") },
+  { href: "/messages", label: "মেসেজ", Icon: TabMessageIcon, match: (p) => p.startsWith("/messages") },
+  { href: "/orders", label: "অর্ডার", Icon: TabOrdersIcon, match: (p) => p.startsWith("/orders") || p.startsWith("/my-orders") || p.startsWith("/sales") },
+  { href: "/earnings", label: "আয়", Icon: TabWalletIcon, match: (p) => p.startsWith("/earnings") || p.startsWith("/payment-methods"), sellerOnly: true },
+  { href: "/profile", label: "প্রোফাইল", Icon: TabUserIcon, match: (p) => p.startsWith("/profile") || p.startsWith("/account") },
 ];
 
-/** Phone/tablet bottom navigation (hidden from lg up, where the header has everything). */
-export function MobileTabBar() {
-  const pathname = usePathname();
-  // Signed-out visitors with guest orders on this device go to /my-orders
-  // instead of the sign-in wall.
+/** Signed-out visitors with guest orders on this device go to /my-orders instead of the sign-in wall. */
+function useGuestOrdersHref() {
   const [guestOrdersHref, setGuestOrdersHref] = useState(false);
-
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
@@ -42,25 +48,33 @@ export function MobileTabBar() {
       window.removeEventListener(GUEST_STORE_EVENT, check);
     };
   }, []);
+  return guestOrdersHref;
+}
+
+/** Phone/tablet bottom navigation (hidden from lg up, where the header has everything). */
+export function MobileTabBar({ isSeller = false }: { isSeller?: boolean }) {
+  const pathname = usePathname();
+  const guestOrdersHref = useGuestOrdersHref();
+  const tabs = TABS.filter((t) => !t.sellerOnly || isSeller);
 
   return (
     <nav
       aria-label="প্রধান মেনু"
-      className="fixed inset-x-0 bottom-0 z-50 grid h-[72px] grid-cols-5 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 flex border-t border-[rgb(216,216,216)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {tabs.map(({ href: tabHref, label, Icon, match }) => {
         const href = tabHref === "/orders" && guestOrdersHref ? "/my-orders" : tabHref;
         const active = match(pathname);
         return (
           <Link
-            key={href}
+            key={tabHref}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
-              active ? "font-bold text-primary-strong" : "font-semibold text-muted"
+            className={`flex h-[58px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+              active ? "text-tab-active" : "text-tab-inactive"
             }`}
           >
-            <Icon size={22} strokeWidth={active ? 2.2 : 1.8} />
+            <Icon size={26} />
             {label}
           </Link>
         );

@@ -19,8 +19,14 @@
   --teal-soft: #e6f4f2;
   --moq: #a84a08;
   --muted: #5b6475;
-  --surface: #f6f7f9;
+  /* App screen background (j-business-house: #F3F4F6). */
+  --surface: #f3f4f6;
   --border: #e5e7eb;
+  /* App card outline. */
+  --card-border: #eceff3;
+  /* App bottom tabs: React Navigation's default tints (the app sets no theme). */
+  --tab-active: rgb(0, 122, 255);
+  --tab-inactive: #8e8e93;
 }
 
 @theme inline {
@@ -40,6 +46,9 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-border: var(--border);
+  --color-card-border: var(--card-border);
+  --color-tab-active: var(--tab-active);
+  --color-tab-inactive: var(--tab-inactive);
   --font-sans: var(--font-jakarta), var(--font-hind), system-ui, sans-serif;
 }
 
@@ -58,6 +67,68 @@ html {
 :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+
+/*
+ * Building blocks copied from the mobile app (j-business-house) so every page
+ * shares its look: white cards on the grey screen, grey pill chips that turn
+ * orange when active, and section titles with a short orange bar.
+ */
+@layer components {
+  .app-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+  }
+  .app-chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #6b7280;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .app-chip:hover {
+    border-color: #d1d5db;
+  }
+  .app-chip[aria-current="page"],
+  .app-chip[aria-pressed="true"],
+  .app-chip-active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #ffffff;
+  }
+  /* Dark variant (subcategory chips in the app). */
+  .app-chip-dark[aria-current="page"],
+  .app-chip-dark[aria-pressed="true"] {
+    border-color: #111827;
+    background: #111827;
+    color: #ffffff;
+  }
+  .app-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .app-section-title::before {
+    content: "";
+    width: 3px;
+    height: 16px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: var(--primary);
+  }
 }
 
 /* Custom scrollbar for category strip */

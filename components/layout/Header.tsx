@@ -1,11 +1,15 @@
 import { HeaderBar } from "@/components/layout/HeaderBar";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { getAuthSession } from "@/lib/auth";
-import { fetchCategories } from "@/lib/categories";
+import { isSellerAccount } from "@/lib/accountType";
 
+/** Site header plus the phone bottom tabs (both need the signed-in profile). */
 export async function Header() {
-  const [{ user, profile }, categories] = await Promise.all([
-    getAuthSession(),
-    fetchCategories(),
-  ]);
-  return <HeaderBar user={user} profile={profile} categories={categories} />;
+  const { user, profile } = await getAuthSession();
+  return (
+    <>
+      <HeaderBar user={user} profile={profile} />
+      <MobileTabBar isSeller={isSellerAccount(profile?.store_type)} />
+    </>
+  );
 }

@@ -4,7 +4,6 @@ import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { Footer } from "@/components/layout/Footer";
 import { FooterGate } from "@/components/layout/FooterGate";
 import { Header } from "@/components/layout/Header";
-import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { BRAND } from "@/lib/constants";
 import "./globals.css";
@@ -70,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="bn"
       className={`${jakarta.variable} ${hind.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col pb-[72px] lg:pb-0">
+      <body className="flex min-h-full flex-col pb-[calc(58px+env(safe-area-inset-bottom))] lg:pb-0">
         <NavigationProgress />
         <MetaPixel />
         <Header />
@@ -78,7 +77,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <FooterGate>
           <Footer />
         </FooterGate>
-        <MobileTabBar />
       </body>
     </html>
   );

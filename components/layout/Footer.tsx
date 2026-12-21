@@ -31,7 +31,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="mt-10 bg-navy-dark text-sm text-[#C9D3E6]">
+    <footer className="mt-10 bg-black text-sm text-white/70">
       <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div className="flex flex-col gap-3">
           <Image
@@ -46,7 +46,7 @@ export function Footer() {
             href={LINKS.playStore}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#FFB27A] hover:text-white"
+            className="font-semibold text-primary hover:text-white"
           >
             Google Play থেকে অ্যাপ নিন →
           </a>
@@ -62,7 +62,7 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <div className="border-t border-[#1E2C4A] px-4 py-4 text-center text-[13px]">
+      <div className="border-t border-white/10 px-4 py-4 text-center text-[13px]">
         © {new Date().getFullYear()} JBH International Limited
       </div>
     </footer>

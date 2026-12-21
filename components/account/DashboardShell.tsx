@@ -25,7 +25,7 @@ export function DashboardShell({ children, profile }: DashboardShellProps) {
   return (
     <div className="mx-auto flex max-w-[1320px] gap-6 px-4 py-5 sm:px-6 sm:py-6">
       <aside className="hidden w-[260px] shrink-0 lg:block">
-        <div className="sticky top-[150px] flex flex-col gap-4 rounded-[18px] border border-border bg-white p-4">
+        <div className="sticky top-[88px] flex flex-col gap-4 rounded-[18px] border border-border bg-white p-4">
           <div className="flex items-center gap-3 border-b border-border pb-4">
             <Avatar profile={profile} name={name} size={44} />
             <div className="min-w-0">
