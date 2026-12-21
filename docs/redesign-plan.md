@@ -77,8 +77,10 @@ After each phase: run the checks, commit, and give a short note on what changed 
 | 0 Plan, branch, baseline | done | `13f75a0` |
 | 1 Page frame | done | `13f75a0` |
 | 2 Home and /products catalogue | done | `b289f7d` |
-| 3 Search, store page (product card already done in 2) | next | |
-| 4–9 | to do | |
+| 2b App language on frame and home | done | `f3f669d` |
+| 3 Search, store page (product card already done in 2) | done | phase 3 commit |
+| 4 Product page | next | |
+| 5–9 | to do | |
 
 Notes from phases 1–2:
 - To preview locally with real data, run `NEXT_PUBLIC_API_URL=https://api.jbhinternationallimited.com/api/v1 npx next dev -p 3005`. Read-only browsing only: place no orders and send no messages. The local `.env.local` points at `localhost:4000`, which isn't running.

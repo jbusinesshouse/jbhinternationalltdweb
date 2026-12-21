@@ -202,6 +202,7 @@ export type StoreProfile = {
   store_name: string | null;
   full_name?: string | null;
   avatar_url: string | null;
+  phone?: string | null;
   address: string | null;
   district: string | null;
   upazila?: string | null;

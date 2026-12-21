@@ -9,7 +9,20 @@ import { FormEvent, useState } from "react";
  * sitting inside its right edge. Submits to /search?q=… and keeps the current
  * store-type filter when searching again from the results page.
  */
-export function AppSearchBox({ placeholder = "Search For Products" }: { placeholder?: string }) {
+type AppSearchBoxProps = {
+  placeholder?: string;
+  /** "box": the home header field. "pill": the search screen field (height 40, fully rounded). */
+  variant?: "box" | "pill";
+};
+
+export function AppSearchBox(props: AppSearchBoxProps) {
+  const q = useSearchParams().get("q") ?? "";
+  // Re-mount when the URL query changes so the field shows the current search.
+  return <SearchField key={q} {...props} />;
+}
+
+function SearchField({ placeholder = "Search For Products", variant = "box" }: AppSearchBoxProps) {
+  const pill = variant === "pill";
   const router = useRouter();
   const params = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
@@ -33,14 +46,24 @@ export function AppSearchBox({ placeholder = "Search For Products" }: { placehol
         placeholder={placeholder}
         aria-label="Search for products"
         enterKeyHint="search"
-        className="h-12 w-full rounded-xl bg-white pl-4 pr-[72px] text-[15px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-primary [&::-webkit-search-cancel-button]:hidden"
+        className={`w-full pr-[72px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-primary [&::-webkit-search-cancel-button]:hidden ${
+          pill ? "h-10 rounded-full bg-surface pl-[15px] text-sm" : "h-12 rounded-xl bg-white pl-4 text-[15px]"
+        }`}
       />
       <button
         type="submit"
         aria-label="Search"
-        className="absolute right-[5px] top-[5px] grid h-[38px] w-[52px] place-items-center rounded-[10px] bg-primary transition-colors hover:bg-primary-dark"
+        className={`absolute right-[5px] top-[5px] grid place-items-center bg-primary transition-colors hover:bg-primary-dark ${
+          pill ? "h-[30px] w-[55px] rounded-full" : "h-[38px] w-[52px] rounded-[10px]"
+        }`}
       >
-        <Image src="/icons/search.png" alt="" width={22} height={22} className="h-[22px] w-[22px] invert" />
+        <Image
+          src="/icons/search.png"
+          alt=""
+          width={22}
+          height={22}
+          className={`invert ${pill ? "h-[18px] w-[18px]" : "h-[22px] w-[22px]"}`}
+        />
       </button>
     </form>
   );

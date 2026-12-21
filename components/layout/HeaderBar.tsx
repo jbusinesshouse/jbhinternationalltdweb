@@ -22,7 +22,7 @@ type HeaderBarProps = {
 };
 
 /** Catalogue pages get the app's black home header on phones. */
-const CATALOGUE_PATHS = new Set(["/", "/products", "/search"]);
+const CATALOGUE_PATHS = new Set(["/", "/products"]);
 
 /** Bottom-tab destinations: no back arrow, as in the app. */
 const TAB_ROOTS = new Set(["/messages", "/orders", "/earnings", "/profile", "/my-orders"]);
@@ -155,6 +155,16 @@ export function HeaderBar({ user, profile }: HeaderBarProps) {
           <Suspense fallback={<div className="h-12 rounded-xl bg-white" />}>
             <AppSearchBox />
           </Suspense>
+        </div>
+      ) : pathname === "/search" ? (
+        /* Phone, search results: the app's search screen header (back arrow + rounded field). */
+        <div className="flex items-center gap-2.5 bg-white px-[15px] py-3 lg:hidden">
+          <BackButton />
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={<div className="h-10 rounded-full bg-surface" />}>
+              <AppSearchBox variant="pill" />
+            </Suspense>
+          </div>
         </div>
       ) : (
         /* Phone, inner pages: the app's plain white title bar. */
