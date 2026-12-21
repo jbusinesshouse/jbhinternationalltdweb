@@ -46,7 +46,7 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
   return (
     <Link
       href={href}
-      aria-label={count > 0 ? `নোটিফিকেশন, ${count}টি নতুন` : "নোটিফিকেশন"}
+      aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
       className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10"
     >
       <Image src="/icons/bell.png" alt="" width={22} height={22} className="h-[22px] w-[22px] invert" />

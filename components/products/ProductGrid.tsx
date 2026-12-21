@@ -28,8 +28,8 @@ const SIZES: Record<2 | 3 | 4, string> = {
 
 export function ProductGrid({
   products,
-  emptyMessage = "কোনো পণ্য পাওয়া যায়নি",
-  emptyHint = "অন্য ক্যাটাগরি বা অন্য শব্দ দিয়ে খুঁজে দেখুন।",
+  emptyMessage = "No products found",
+  emptyHint = "Try another category or search term.",
   priorityCount = 0,
   columns,
 }: ProductGridProps) {

@@ -4,27 +4,27 @@ import { LINKS } from "@/lib/constants";
 
 const columns = [
   {
-    title: "ক্রেতা",
+    title: "Buyers",
     links: [
-      { href: "/products", label: "সব পণ্য" },
-      { href: "/orders", label: "অর্ডার ট্র্যাক" },
-      { href: "/support", label: "সাহায্য" },
+      { href: "/products", label: "All Products" },
+      { href: "/orders", label: "Track Orders" },
+      { href: "/support", label: "Support" },
     ],
   },
   {
-    title: "সেলার",
+    title: "Sellers",
     links: [
       { href: "/earnings", label: "আয় ও টাকা তোলা" },
-      { href: "/product-upload", label: "পণ্য আপলোড" },
-      { href: "/advertise-product", label: "বিজ্ঞাপন দিন" },
+      { href: "/product-upload", label: "Upload Product" },
+      { href: "/advertise-product", label: "Advertise Product" },
     ],
   },
   {
-    title: "কোম্পানি",
+    title: "Company",
     links: [
-      { href: "/about", label: "আমাদের সম্পর্কে" },
-      { href: LINKS.termsAndConditions, label: "শর্তাবলী" },
-      { href: LINKS.privacyPolicy, label: "প্রাইভেসি পলিসি" },
+      { href: "/about", label: "About" },
+      { href: LINKS.termsAndConditions, label: "Terms and Conditions" },
+      { href: LINKS.privacyPolicy, label: "Privacy Policy" },
     ],
   },
 ];
@@ -41,14 +41,14 @@ export function Footer() {
             height={52}
             className="h-auto w-[180px]"
           />
-          <p className="leading-relaxed">আহমেদ টাওয়ার, বনানী, ঢাকা</p>
+          <p className="leading-relaxed">Ahmed Tower, Banani, Dhaka</p>
           <a
             href={LINKS.playStore}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-primary hover:text-white"
           >
-            Google Play থেকে অ্যাপ নিন →
+            Get the app on Google Play →
           </a>
         </div>
         {columns.map((col) => (

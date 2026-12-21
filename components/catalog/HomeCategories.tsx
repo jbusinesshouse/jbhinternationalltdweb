@@ -5,7 +5,6 @@ import { useCategoriesExpanded } from "@/components/catalog/catalogPrefs";
 import { catalogUrl } from "@/components/catalog/catalogUrl";
 import { FeatherChevronDown, FeatherChevronUp } from "@/components/ui/appIcons";
 import type { Category, Subcategory } from "@/lib/categories";
-import { categoryLabel } from "@/lib/labels";
 import type { CatalogStoreTypeFilter } from "@/lib/products";
 
 /** The app's category tile colours, by position. */
@@ -52,7 +51,7 @@ export function HomeCategories({
             : { background: active ? "#f5832b" : `${accent}18`, color: active ? "#fff" : accent, fontSize: 16 }
         }
       >
-        {isAll ? "সব" : label.trim().charAt(0).toUpperCase() || "?"}
+        {isAll ? "All" : label.trim().charAt(0).toUpperCase() || "?"}
       </span>
       <span
         className={`line-clamp-2 text-center text-[11px] capitalize leading-[14px] ${
@@ -66,13 +65,13 @@ export function HomeCategories({
 
   const tiles = (
     <>
-      {tile("all", clearHref, "সব", !selectedCategoryId, "#f5832b", true)}
+      {tile("all", clearHref, "All", !selectedCategoryId, "#f5832b", true)}
       {categories.map((cat, i) => {
         const active = selectedCategoryId === cat.id;
         return tile(
           cat.id,
           active ? clearHref : catalogUrl(basePath, { cat: cat.id, type: storeType }),
-          categoryLabel(cat.name),
+          cat.name,
           active,
           ACCENTS[i % ACCENTS.length]
         );
@@ -81,12 +80,12 @@ export function HomeCategories({
   );
 
   return (
-    <section aria-label="ক্যাটাগরি" className="app-card pb-3 pt-3.5">
+    <section aria-label="Categories" className="app-card pb-3 pt-3.5">
       <div className="mb-3 flex items-center px-3">
-        <h2 className="app-section-title flex-1 !text-[15px] tracking-[0.2px]">ক্যাটাগরি দেখুন</h2>
+        <h2 className="app-section-title flex-1 !text-[15px] tracking-[0.2px]">Browse categories</h2>
         {selectedCategoryId && (
           <Link href={clearHref} scroll={false} className="px-2 py-1 text-[13px] font-semibold text-primary-strong">
-            মুছুন
+            Clear
           </Link>
         )}
       </div>
@@ -103,7 +102,7 @@ export function HomeCategories({
           type="button"
           onClick={toggleExpanded}
           aria-expanded={expanded}
-          aria-label={expanded ? "ক্যাটাগরি ছোট করুন" : "সব ক্যাটাগরি দেখুন"}
+          aria-label={expanded ? "Collapse categories" : "Expand categories"}
           className="flex h-[54px] w-10 shrink-0 items-center justify-center text-[#374151]"
         >
           <span aria-hidden className="mr-2 h-7 w-px bg-[#D1D5DB]" />
@@ -114,16 +113,16 @@ export function HomeCategories({
       {selectedCategoryId && subs.length > 0 && (
         <div className="mt-3.5 border-t border-[#E5E7EB] pt-3">
           <p className="mb-2.5 px-3 text-xs font-semibold uppercase tracking-[0.6px] text-[#9CA3AF]">
-            {selectedCategory ? `${categoryLabel(selectedCategory.name)} · উপধরন` : "উপধরন"}
+            {selectedCategory ? `${selectedCategory.name} · subtypes` : "Subcategories"}
           </p>
-          <nav aria-label="উপধরন" className="scrollbar-hide flex gap-2 overflow-x-auto px-3">
+          <nav aria-label="Subcategories" className="scrollbar-hide flex gap-2 overflow-x-auto px-3">
             <Link
               href={catalogUrl(basePath, { cat: selectedCategoryId, type: storeType })}
               scroll={false}
               aria-current={!selectedSubcategoryId ? "page" : undefined}
               className="app-chip app-chip-dark"
             >
-              সব
+              All
             </Link>
             {subs.map((sub) => {
               const active = selectedSubcategoryId === sub.id;

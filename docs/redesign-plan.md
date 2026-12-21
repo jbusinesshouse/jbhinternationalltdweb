@@ -12,7 +12,7 @@ Branch: `redesign-app-look`. Nothing reaches the live site until this branch is 
 
 1. **Change markup and classes only.** Leave `lib/`, `app/api/`, `proxy.ts`, server data fetching and form handlers alone. If a page needs new data (for example the Manufacturers tab), add a new read-only helper. Don't change existing ones.
 2. **Keep every URL.** `/products?category=…&subcategory=…&storeType=…`, `/search?q=…`, `/store/[id]`, `/products/[id]` and all dashboard routes stay as they are, because they're linked from emails, the app, Google and ads.
-3. **Keep text in Bangla.** The website is Bangla (`lang="bn"`) for its buyers and for Google. The app's English labels are translated, so the layout and look match but the words are Bangla.
+3. **Use the app's words.** Each screen uses the same text as the matching app screen: mostly English, Bangla where the app is Bangla (earnings, payment methods, pickup address, forgot password, order tabs). The user asked for this on 2026-12-21. User content such as product names stays as entered.
 4. **Check after every phase:**
    - `npx tsc --noEmit` stays clean.
    - `npx eslint .` reports no more than the baseline of 62 problems (40 errors, 22 warnings, all from before this work).
@@ -65,8 +65,8 @@ After each phase: run the checks, commit, and give a short note on what changed 
 
 ## Decisions log
 
-- Text stays Bangla; the look follows the app (rule 3).
-- The active bottom tab is blue `rgb(0,122,255)` because that's what the app shows (React Navigation's default, since the app sets no theme). To switch to brand orange, change `--tab-active` in `globals.css`.
+- Text matches the app screen by screen (rule 3, user request 2026-12-21). The app's banners and elements are kept too: the wholesale market banner, Promoted badges and the quick actions.
+- The active bottom tab is blue `rgb(0,122,255)` because that's what the app shows, and the user asked to keep it (React Navigation's default, since the app sets no theme). To switch to brand orange, change `--tab-active` in `globals.css`.
 - Filters stay in the URL, unlike the app's in-memory state, so filtered pages can be shared and indexed.
 - The website's old home hero, trust strip and seller band aren't in the app and are removed from the home page. The "become a seller" and app download links move to Profile and the desktop footer.
 

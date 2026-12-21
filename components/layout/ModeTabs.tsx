@@ -11,15 +11,15 @@ export function useHomeMode(): "products" | "manufacturers" {
 }
 
 const TABS = [
-  { mode: "products", label: "পণ্য", href: "/" },
-  { mode: "manufacturers", label: "ম্যানুফ্যাকচারার", href: "/?mode=manufacturers" },
+  { mode: "products", label: "Products", href: "/" },
+  { mode: "manufacturers", label: "Manufacturers", href: "/?mode=manufacturers" },
 ] as const;
 
 /** The app's Products / Manufacturers tabs: white labels with an orange 3px underline. */
 export function ModeTabs() {
   const mode = useHomeMode();
   return (
-    <nav aria-label="হোম" className="flex items-end gap-4">
+    <nav aria-label="Home" className="flex items-end gap-4">
       {TABS.map((tab) => {
         const active = mode === tab.mode;
         return (

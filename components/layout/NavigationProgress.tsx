@@ -37,7 +37,7 @@ function Bar() {
   if (from !== current) return null;
   return (
     <div className="fixed inset-x-0 top-0 z-[100]">
-      <LoadingBar label="পেজ লোড হচ্ছে" />
+      <LoadingBar label="Loading page" />
     </div>
   );
 }

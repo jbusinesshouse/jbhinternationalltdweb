@@ -9,7 +9,7 @@ const OPTIONS: GridColumns[] = [2, 3, 4];
 export function GridColumnSwitcher() {
   const [value, setValue] = useGridColumns();
   return (
-    <div role="toolbar" aria-label="কলাম" className="flex shrink-0 items-center gap-0.5 rounded-[10px] bg-[#F3F4F6] p-[3px]">
+    <div role="toolbar" aria-label="Columns" className="flex shrink-0 items-center gap-0.5 rounded-[10px] bg-[#F3F4F6] p-[3px]">
       {OPTIONS.map((cols) => {
         const active = value === cols;
         return (
@@ -18,7 +18,7 @@ export function GridColumnSwitcher() {
             type="button"
             onClick={() => setValue(cols)}
             aria-pressed={active}
-            aria-label={`${cols} কলাম`}
+            aria-label={`${cols} column layout`}
             className={`flex items-center gap-[3px] rounded-lg px-2 py-1.5 text-[11px] font-bold ${
               active ? "bg-primary text-white" : "text-[#6B7280] hover:bg-white"
             }`}

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FeatherExternalLink, FeatherUsers } from "@/components/ui/appIcons";
-import { bnNumber } from "@/lib/labels";
 import type { SellerListItem } from "@/lib/sellers";
 
 const sellerHref = (id: string | null) => (id ? `/?mode=manufacturers&seller=${id}` : "/?mode=manufacturers");
@@ -9,13 +8,13 @@ const sellerHref = (id: string | null) => (id ? `/?mode=manufacturers&seller=${i
 /** The app's Manufacturers seller picker: tap filters products; the small icon opens the store. */
 export function SellerFilterBar({ sellers, selectedSellerId }: { sellers: SellerListItem[]; selectedSellerId?: string }) {
   return (
-    <section aria-label="সেলার" className="app-card pb-3 pt-3.5">
+    <section aria-label="Sellers" className="app-card pb-3 pt-3.5">
       <div className="mb-3 flex items-baseline gap-2 px-3">
-        <h2 className="text-[15px] font-bold text-[#111827]">সেলার</h2>
-        {sellers.length > 0 && <span className="text-xs font-medium text-[#9CA3AF]">ট্যাপ করে পণ্য ফিল্টার করুন</span>}
+        <h2 className="text-[15px] font-bold text-[#111827]">Sellers</h2>
+        {sellers.length > 0 && <span className="text-xs font-medium text-[#9CA3AF]">Tap to filter products</span>}
       </div>
       {sellers.length === 0 ? (
-        <p className="px-3 pb-2 text-[13px] text-[#9CA3AF]">এখনো পণ্যসহ কোনো সক্রিয় সেলার নেই।</p>
+        <p className="px-3 pb-2 text-[13px] text-[#9CA3AF]">No active sellers with products yet.</p>
       ) : (
         <div className="scrollbar-hide flex gap-2.5 overflow-x-auto px-2.5">
           <Link
@@ -32,12 +31,12 @@ export function SellerFilterBar({ sellers, selectedSellerId }: { sellers: Seller
               <FeatherUsers size={20} />
             </span>
             <span className={`text-center text-[11px] leading-[14px] ${!selectedSellerId ? "font-bold text-[#111827]" : "font-medium text-[#6B7280]"}`}>
-              সব সেলার
+              All sellers
             </span>
           </Link>
           {sellers.map((seller) => {
             const active = selectedSellerId === seller.id;
-            const label = seller.store_name?.trim() || seller.full_name?.trim() || "স্টোর";
+            const label = seller.store_name?.trim() || seller.full_name?.trim() || "Store";
             return (
               <div key={seller.id} className="relative shrink-0">
                 <Link
@@ -61,12 +60,12 @@ export function SellerFilterBar({ sellers, selectedSellerId }: { sellers: Seller
                     {label}
                   </span>
                   {seller.product_count > 0 && (
-                    <span className="mt-0.5 text-[10px] font-medium text-[#9CA3AF]">{bnNumber(seller.product_count)}টি পণ্য</span>
+                    <span className="mt-0.5 text-[10px] font-medium text-[#9CA3AF]">{seller.product_count} items</span>
                   )}
                 </Link>
                 <Link
                   href={`/store/${seller.id}`}
-                  aria-label={`${label} স্টোর দেখুন`}
+                  aria-label={`Open ${label} profile`}
                   className="absolute right-0 top-0 grid h-[22px] w-[22px] place-items-center rounded-full border border-[#FFEDD5] bg-[#FFF7ED] text-primary"
                 >
                   <FeatherExternalLink size={12} />

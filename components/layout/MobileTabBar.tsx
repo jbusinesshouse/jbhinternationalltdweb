@@ -18,11 +18,11 @@ type Tab = {
 
 /** The app's bottom tabs: Home · Messages · Orders · Earnings (sellers) · Profile. */
 const TABS: Tab[] = [
-  { href: "/", label: "হোম", Icon: TabHomeIcon, match: (p) => p === "/" || p.startsWith("/products") || p.startsWith("/search") || p.startsWith("/store") },
-  { href: "/messages", label: "মেসেজ", Icon: TabMessageIcon, match: (p) => p.startsWith("/messages") },
-  { href: "/orders", label: "অর্ডার", Icon: TabOrdersIcon, match: (p) => p.startsWith("/orders") || p.startsWith("/my-orders") || p.startsWith("/sales") },
-  { href: "/earnings", label: "আয়", Icon: TabWalletIcon, match: (p) => p.startsWith("/earnings") || p.startsWith("/payment-methods"), sellerOnly: true },
-  { href: "/profile", label: "প্রোফাইল", Icon: TabUserIcon, match: (p) => p.startsWith("/profile") || p.startsWith("/account") },
+  { href: "/", label: "Home", Icon: TabHomeIcon, match: (p) => p === "/" || p.startsWith("/products") || p.startsWith("/search") || p.startsWith("/store") },
+  { href: "/messages", label: "Messages", Icon: TabMessageIcon, match: (p) => p.startsWith("/messages") },
+  { href: "/orders", label: "Orders", Icon: TabOrdersIcon, match: (p) => p.startsWith("/orders") || p.startsWith("/my-orders") || p.startsWith("/sales") },
+  { href: "/earnings", label: "Earnings", Icon: TabWalletIcon, match: (p) => p.startsWith("/earnings") || p.startsWith("/payment-methods"), sellerOnly: true },
+  { href: "/profile", label: "Profile", Icon: TabUserIcon, match: (p) => p.startsWith("/profile") || p.startsWith("/account") },
 ];
 
 /** Signed-out visitors with guest orders on this device go to /my-orders instead of the sign-in wall. */
@@ -59,7 +59,7 @@ export function MobileTabBar({ isSeller = false }: { isSeller?: boolean }) {
 
   return (
     <nav
-      aria-label="প্রধান মেনু"
+      aria-label="Main menu"
       className="fixed inset-x-0 bottom-0 z-50 flex border-t border-[rgb(216,216,216)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {tabs.map(({ href: tabHref, label, Icon, match }) => {

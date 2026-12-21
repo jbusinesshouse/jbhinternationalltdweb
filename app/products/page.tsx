@@ -4,7 +4,6 @@ import { getAuthSession } from "@/lib/auth";
 import { isSellerAccount } from "@/lib/accountType";
 import { fetchCategories, fetchSubcategories } from "@/lib/categories";
 import { fetchActiveFeaturedStores } from "@/lib/featuredStores";
-import { categoryLabel } from "@/lib/labels";
 import { fetchInitialProductFeed, parseCatalogStoreType } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -34,15 +33,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   const category = categories.find((c) => c.id === categoryId);
   const subcategory = subcategories.find((s) => s.id === subcategoryId);
-  const title = subcategory
-    ? subcategory.name
-    : category
-      ? `${categoryLabel(category.name)} পোশাক`
-      : storeType === "wholesale"
-        ? "পাইকারি পণ্য"
-        : storeType === "retail"
-          ? "খুচরা পণ্য"
-          : "সব পণ্য";
+  // The app's category screen title: the category name, or "Products".
+  const title = subcategory?.name ?? category?.name ?? "Products";
 
   return (
     <ProductsView

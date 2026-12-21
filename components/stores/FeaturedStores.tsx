@@ -6,7 +6,7 @@ import type { FeaturedStore } from "@/lib/featuredStores";
 const PER_ROW = 8;
 
 function StoreItem({ store }: { store: FeaturedStore }) {
-  const name = store.store_name?.trim() || "স্টোর";
+  const name = store.store_name?.trim() || "Store";
   return (
     <Link href={`/store/${store.id}`} className="flex w-[76px] shrink-0 flex-col items-center lg:w-auto">
       <span className="relative grid h-[60px] w-[60px] place-items-center overflow-hidden rounded-full bg-[#F3F4F6] text-lg font-bold text-[#6B7280]">
@@ -27,8 +27,8 @@ export function FeaturedStores({ stores }: { stores: FeaturedStore[] }) {
   const top = stores.slice(0, PER_ROW);
   const bottom = stores.slice(PER_ROW, PER_ROW * 2);
   return (
-    <section aria-label="ফিচার্ড স্টোর" className="rounded-lg bg-white px-1 py-[15px] lg:rounded-[14px] lg:border lg:border-card-border lg:px-3">
-      <h2 className="mb-3 px-2 text-[17px] font-semibold text-[#111827]">ফিচার্ড স্টোর</h2>
+    <section aria-label="Featured Stores" className="rounded-lg bg-white px-1 py-[15px] lg:rounded-[14px] lg:border lg:border-card-border lg:px-3">
+      <h2 className="mb-3 px-2 text-[17px] font-semibold text-[#111827]">Featured Stores</h2>
       <div className="scrollbar-hide overflow-x-auto px-2 lg:hidden">
         <div className="flex w-max flex-col gap-3">
           {[top, bottom].map((row, i) =>

@@ -42,3 +42,8 @@ export const ORDER_STATUS_LABEL: Record<string, string> = {
   cancelled: "বাতিল",
   hold: "হোল্ড",
 };
+
+/** The app's price text: "BDT 935" (the app shows the API value as-is). */
+export function appPrice(value: number | string): string {
+  return `BDT ${value}`;
+}

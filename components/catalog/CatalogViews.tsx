@@ -74,7 +74,7 @@ export function ProductsView({
   feed: Feed;
   viewer: Viewer;
 }) {
-  const title = heading ?? (!categoryId ? "সব পণ্য" : subcategoryId ? "পণ্য" : "ক্যাটাগরির পণ্য");
+  const title = heading ?? (!categoryId ? "All Products" : subcategoryId ? "Products" : "Category Products");
   return (
     <CatalogFrame viewer={viewer}>
       <HomeCategories
@@ -102,7 +102,7 @@ export function ProductsView({
         initialProducts={feed.products}
         organicIds={feed.organicIds}
         initialOffset={feed.nextOffset}
-        emptyHint="অন্য ক্যাটাগরি বেছে নিন বা পরে আবার দেখুন।"
+        emptyHint="Try another category."
       />
     </CatalogFrame>
   );
@@ -121,14 +121,14 @@ export function ManufacturersView({
   viewer: Viewer;
 }) {
   const seller = sellers.find((s) => s.id === sellerId);
-  const sellerName = seller ? seller.store_name?.trim() || seller.full_name?.trim() || "সেলার" : null;
+  const sellerName = seller ? seller.store_name?.trim() || seller.full_name?.trim() || "Seller" : null;
   return (
     <CatalogFrame viewer={viewer}>
       <SellerFilterBar sellers={sellers} selectedSellerId={sellerId} />
-      <SectionHead title={sellerName ? `${sellerName}-এর পণ্য` : "সেলারদের পণ্য"}>
+      <SectionHead title={sellerName ? `${sellerName}'s products` : "Products from sellers"}>
         {!sellerId && (
           <p className="ml-0.5 mt-1 text-xs font-medium text-[#9CA3AF]">
-            সব সেলারের পণ্য দেখানো হচ্ছে · ফিল্টার করতে স্টোরে ট্যাপ করুন
+            Showing all seller products · tap a store to filter
           </p>
         )}
       </SectionHead>
@@ -137,8 +137,8 @@ export function ManufacturersView({
         initialProducts={feed.products}
         organicIds={feed.organicIds}
         initialOffset={feed.nextOffset}
-        emptyMessage={sellerId ? "এই সেলারের কোনো পণ্য নেই" : "কোনো পণ্য পাওয়া যায়নি"}
-        emptyHint={sellerId ? "অন্য সেলার বেছে নিন বা তাদের স্টোর দেখুন।" : "পরে আবার দেখুন।"}
+        emptyMessage={sellerId ? "No products from this seller" : "No products found"}
+        emptyHint={sellerId ? "Try another seller or open their profile." : "Try another filter."}
       />
     </CatalogFrame>
   );

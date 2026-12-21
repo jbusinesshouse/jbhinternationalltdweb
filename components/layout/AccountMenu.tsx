@@ -51,7 +51,7 @@ export function Avatar({
 }
 
 export function displayNameFor(user: User, profile: UserProfile | null) {
-  return profile?.store_name || profile?.full_name || user.email?.split("@")[0] || "অ্যাকাউন্ট";
+  return profile?.store_name || profile?.full_name || user.email?.split("@")[0] || "Account";
 }
 
 export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps) {
@@ -102,14 +102,14 @@ export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps)
             className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold sm:h-11 ${plainLink}`}
           >
             <BagIcon />
-            <span className="hidden sm:inline">আমার অর্ডার</span>
+            <span className="hidden sm:inline">My Orders</span>
           </Link>
         )}
         <Link
           href="/sign-up"
           className={`hidden h-11 items-center rounded-xl px-3 text-sm font-semibold xl:inline-flex ${plainLink}`}
         >
-          অ্যাকাউন্ট খুলুন
+          Create Account
         </Link>
         <Link
           href="/sign-in"
@@ -117,7 +117,7 @@ export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps)
             dark ? "bg-primary text-white hover:bg-primary-dark" : "bg-navy text-white hover:bg-navy-dark"
           }`}
         >
-          সাইন ইন
+          Sign In
         </Link>
       </div>
     );
@@ -145,7 +145,7 @@ export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps)
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`অ্যাকাউন্ট মেনু — ${name}`}
+        aria-label={`Account menu — ${name}`}
         className={`flex items-center gap-2 rounded-xl p-1 pr-2 ${dark ? "text-white hover:bg-white/10" : "hover:bg-surface"}`}
       >
         <Avatar profile={profile} name={name} />
@@ -164,16 +164,16 @@ export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps)
             </div>
           </div>
           <div className="flex flex-col py-2" onClick={() => setOpen(false)}>
-            <Link role="menuitem" href="/profile" className={item}><UserIcon size={18} />প্রোফাইল</Link>
-            <Link role="menuitem" href="/orders" className={item}><BagIcon size={18} />অর্ডার</Link>
-            <Link role="menuitem" href="/messages" className={item}><ChatIcon size={18} />মেসেজ</Link>
-            <Link role="menuitem" href="/notifications" className={item}><BellIcon size={18} />নোটিফিকেশন</Link>
+            <Link role="menuitem" href="/profile" className={item}><UserIcon size={18} />Profile</Link>
+            <Link role="menuitem" href="/orders" className={item}><BagIcon size={18} />Orders</Link>
+            <Link role="menuitem" href="/messages" className={item}><ChatIcon size={18} />Messages</Link>
+            <Link role="menuitem" href="/notifications" className={item}><BellIcon size={18} />Notifications</Link>
             {isSeller && (
               <>
                 <div className="my-1 h-px bg-border" />
                 <Link role="menuitem" href="/earnings" className={item}><WalletIcon size={18} />আয় ও টাকা তোলা</Link>
                 <Link role="menuitem" href="/payment-methods" className={item}><BoxIcon size={18} />পেমেন্ট মাধ্যম</Link>
-                <Link role="menuitem" href="/product-upload" className={item}><PlusIcon size={18} />নতুন পণ্য</Link>
+                <Link role="menuitem" href="/product-upload" className={item}><PlusIcon size={18} />Upload Product</Link>
               </>
             )}
           </div>
@@ -185,7 +185,7 @@ export function AccountMenu({ user, profile, tone = "light" }: AccountMenuProps)
             className="flex w-full items-center gap-3 rounded-xl border-t border-border px-3 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
           >
             <LogoutIcon size={18} />
-            {signingOut ? "সাইন আউট হচ্ছে..." : "সাইন আউট"}
+            {signingOut ? "Signing out..." : "Sign Out"}
           </button>
         </div>
       )}

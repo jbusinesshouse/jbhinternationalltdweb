@@ -28,35 +28,39 @@ const CATALOGUE_PATHS = new Set(["/", "/products", "/search"]);
 const TAB_ROOTS = new Set(["/messages", "/orders", "/earnings", "/profile", "/my-orders"]);
 
 /** Phone screen titles (the app shows a plain title bar on inner screens). */
+/** The app's own title for each screen, in the app's language (mostly English, some Bangla). */
 const SCREEN_TITLES: [prefix: string, title: string][] = [
-  ["/products/", "পণ্যের বিবরণ"],
-  ["/store/", "স্টোর"],
-  ["/messages", "মেসেজ"],
-  ["/notifications", "নোটিফিকেশন"],
+  ["/products/", "Product"],
+  ["/store/", "Store"],
+  ["/messages", "Messages"],
+  ["/notifications", "Notifications"],
+  ["/orders/", "Order Details"],
   ["/orders", "অর্ডার"],
-  ["/my-orders", "আমার অর্ডার"],
-  ["/sales", "বিক্রি"],
-  ["/earnings", "আয়"],
-  ["/profile", "প্রোফাইল"],
-  ["/account", "আমার অ্যাকাউন্ট"],
-  ["/checkout", "চেকআউট"],
+  ["/my-orders/", "Order Details"],
+  ["/my-orders", "অর্ডার"],
+  ["/sales/", "Sales Details"],
+  ["/sales", "Sales Orders"],
+  ["/earnings", "আয় ও টাকা তোলা"],
+  ["/profile", "Profile"],
+  ["/account", "My Account"],
+  ["/checkout", "Checkout"],
   ["/payment-methods", "পেমেন্ট মাধ্যম"],
-  ["/pickup-address", "কুরিয়ার পিকআপ"],
-  ["/product-upload", "নতুন পণ্য"],
-  ["/edit-product", "পণ্য এডিট"],
-  ["/advertise-product", "পণ্যের বিজ্ঞাপন"],
-  ["/featured-request", "ফিচার্ড স্টোর"],
-  ["/content-creator-referral", "ক্রিয়েটর রেফারেল"],
-  ["/support", "সাহায্য"],
-  ["/review", "রিভিউ দিন"],
-  ["/sign-in", "সাইন ইন"],
-  ["/sign-up", "অ্যাকাউন্ট খুলুন"],
-  ["/forgot-password", "পাসওয়ার্ড রিসেট"],
-  ["/about", "আমাদের সম্পর্কে"],
-  ["/privacy-policy", "প্রাইভেসি পলিসি"],
-  ["/terms", "শর্তাবলী"],
-  ["/download", "অ্যাপ ডাউনলোড"],
-  ["/unsubscribe", "ইমেইল বন্ধ করুন"],
+  ["/pickup-address", "কুরিয়ার পিকআপ ঠিকানা"],
+  ["/product-upload", "Upload Product"],
+  ["/edit-product", "Edit Product"],
+  ["/advertise-product", "Advertise Product"],
+  ["/featured-request", "Featured Store"],
+  ["/content-creator-referral", "Content Creator Referral"],
+  ["/support", "Support"],
+  ["/review", "Write a Review"],
+  ["/sign-in", "Sign In"],
+  ["/sign-up", "Create Account"],
+  ["/forgot-password", "পাসওয়ার্ড ভুলে গেছেন?"],
+  ["/about", "About"],
+  ["/privacy-policy", "Privacy Policy"],
+  ["/terms", "Terms and Conditions"],
+  ["/download", "Download App"],
+  ["/unsubscribe", "Unsubscribe"],
 ];
 
 function screenTitle(pathname: string) {
@@ -65,7 +69,7 @@ function screenTitle(pathname: string) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="JBH International Limited — হোম">
+    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="JBH International Limited — Home">
       <Image src="/favicon.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" priority />
       <span className={`hidden flex-col leading-tight xl:flex ${light ? "text-white" : "text-foreground"}`}>
         <strong className="text-lg font-extrabold tracking-tight">JBH</strong>
@@ -93,7 +97,7 @@ function BackButton() {
   return (
     <button
       type="button"
-      aria-label="ফিরে যান"
+      aria-label="Go back"
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
       className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#111827] hover:bg-surface"
     >
@@ -123,13 +127,13 @@ export function HeaderBar({ user, profile }: HeaderBarProps) {
               <AppSearchBox />
             </Suspense>
           </div>
-          <nav aria-label="অ্যাকাউন্ট" className="ml-auto flex items-center gap-1">
+          <nav aria-label="Account" className="ml-auto flex items-center gap-1">
             {signedIn && (
               <>
-                <DesktopAction href="/messages" label="মেসেজ"><TabMessageIcon size={22} /></DesktopAction>
-                <DesktopAction href="/orders" label="অর্ডার"><TabOrdersIcon size={22} /></DesktopAction>
+                <DesktopAction href="/messages" label="Messages"><TabMessageIcon size={22} /></DesktopAction>
+                <DesktopAction href="/orders" label="Orders"><TabOrdersIcon size={22} /></DesktopAction>
                 {isSeller && (
-                  <DesktopAction href="/earnings" label="আয়"><TabWalletIcon size={22} /></DesktopAction>
+                  <DesktopAction href="/earnings" label="Earnings"><TabWalletIcon size={22} /></DesktopAction>
                 )}
               </>
             )}

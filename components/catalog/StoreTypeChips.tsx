@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { CatalogStoreTypeFilter } from "@/lib/products";
 
 const OPTIONS: { value: CatalogStoreTypeFilter; label: string }[] = [
-  { value: "all", label: "সব" },
-  { value: "retail", label: "খুচরা" },
-  { value: "wholesale", label: "পাইকারি" },
+  { value: "all", label: "All" },
+  { value: "retail", label: "Retail" },
+  { value: "wholesale", label: "Wholesale" },
 ];
 
 /** The app's All / Retail / Wholesale chips. `hrefFor` builds the link for each choice. */
@@ -16,7 +16,7 @@ export function StoreTypeChips({
   hrefFor: (type: CatalogStoreTypeFilter) => string;
 }) {
   return (
-    <nav aria-label="সেলারের ধরন" className="flex flex-wrap gap-2">
+    <nav aria-label="Store type" className="flex flex-wrap gap-2">
       {OPTIONS.map((opt) => (
         <Link
           key={opt.value}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bnNumber, bnPrice } from "@/lib/labels";
+import { appPrice } from "@/lib/labels";
 import type { ProductFeedItem } from "@/lib/productFeed";
 
 type ProductCardProps = {
@@ -38,13 +38,13 @@ export function ProductCard({
             sizes={sizes}
           />
         ) : (
-          <div className="grid h-full place-items-center text-xs text-[#9CA3AF]">ছবি নেই</div>
+          <div className="grid h-full place-items-center text-xs text-[#9CA3AF]">No image</div>
         )}
         {sponsored && (
           <span className="absolute left-2 top-2 flex items-center gap-[5px] rounded-md bg-[rgba(245,131,43,0.95)] px-2 py-1 max-lg:in-[.dense]:left-1.5 max-lg:in-[.dense]:top-1.5 max-lg:in-[.dense]:px-[5px] max-lg:in-[.dense]:py-[3px]">
             <span className="h-[5px] w-[5px] rounded-full bg-white" />
             <span className="text-[10px] font-extrabold uppercase leading-none tracking-[0.3px] text-white max-lg:in-[.dense]:hidden">
-              প্রমোটেড
+              Promoted
             </span>
           </span>
         )}
@@ -52,7 +52,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 max-lg:in-[.dense]:px-1.5 max-lg:in-[.dense]:pb-2 max-lg:in-[.dense]:pt-1.5">
         {sponsored && (
           <p className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.3px] text-primary-strong max-lg:in-[.dense]:hidden">
-            প্রমোটেড
+            Promoted
           </p>
         )}
         <h3
@@ -63,10 +63,10 @@ export function ProductCard({
           {product.name}
         </h3>
         <p className="mb-[3px] text-[15px] font-bold leading-tight text-[#111827] max-lg:in-[.dense]:mb-0.5 max-lg:in-[.dense]:text-xs">
-          {bnPrice(product.price)}
+          {appPrice(product.price)}
         </p>
         <p className="text-[11px] font-medium text-[#9CA3AF] max-lg:in-[.dense]:text-[10px]">
-          MOQ {bnNumber(product.moq)}
+          MOQ {product.moq}
         </p>
       </div>
     </Link>
