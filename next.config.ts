@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Product file for Meta Commerce Manager; the API builds it.
+  // Product files for Meta Commerce Manager; the API builds them.
   async rewrites() {
     return [
+      {
+        source: "/product-feed-all.csv",
+        destination: "https://api.jbhinternationallimited.com/api/v1/feed/catalog-all.csv",
+      },
       {
         source: "/product-feed.csv",
         destination: "https://api.jbhinternationallimited.com/api/v1/feed/catalog.csv",
