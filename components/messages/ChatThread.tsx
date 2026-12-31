@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { CallButtons } from "@/components/calls/CallButtons";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Card, PageHeader } from "@/components/ui/PageElements";
 import {
   fetchChatMessages,
@@ -18,6 +19,7 @@ export function ChatThread({ roomId }: { roomId: string }) {
   const [room, setRoom] = useState<any>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -70,7 +72,12 @@ export function ChatThread({ roomId }: { roomId: string }) {
   const handleSend = async (e: FormEvent) => {
     e.preventDefault();
     if (!userId || !text.trim()) return;
-    await sendChatMessage(roomId, text);
+    const { error } = await sendChatMessage(roomId, text);
+    // Keep what was typed, so it can be corrected and sent again.
+    if (error) {
+      setSendError(error);
+      return;
+    }
     setText("");
     load();
   };
@@ -148,6 +155,15 @@ export function ChatThread({ roomId }: { roomId: string }) {
         })}
         <div ref={bottomRef} />
       </div>
+      <ConfirmDialog
+        open={sendError !== null}
+        title="মেসেজটি পাঠানো হয়নি"
+        description={sendError ?? undefined}
+        confirmLabel="ঠিক আছে"
+        cancelLabel={null}
+        onConfirm={() => setSendError(null)}
+        onCancel={() => setSendError(null)}
+      />
       <form onSubmit={handleSend} className="mt-4 flex gap-2">
         <input
           value={text}

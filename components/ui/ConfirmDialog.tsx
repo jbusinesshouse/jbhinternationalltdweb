@@ -8,7 +8,8 @@ type ConfirmDialogProps = {
   title: string;
   description?: string;
   confirmLabel?: string;
-  cancelLabel?: string;
+  /** null hides the button, for a notice with only "OK". */
+  cancelLabel?: string | null;
   variant?: "default" | "danger";
   loading?: boolean;
   onConfirm: () => void;
@@ -45,9 +46,11 @@ export function ConfirmDialog({
         {description && <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>}
         {children}
         <div className="mt-6 flex gap-3">
-          <Button variant="outline" className="flex-1" onClick={onCancel} disabled={loading}>
-            {cancelLabel}
-          </Button>
+          {cancelLabel !== null && (
+            <Button variant="outline" className="flex-1" onClick={onCancel} disabled={loading}>
+              {cancelLabel}
+            </Button>
+          )}
           <Button
             variant={variant === "danger" ? "danger" : "primary"}
             className="flex-1"

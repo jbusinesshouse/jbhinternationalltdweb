@@ -133,7 +133,7 @@ export async function fetchChatRoom(roomId: string): Promise<{
 /** Buyer is always the authenticated user (JWT). */
 export async function findOrCreateChatRoom(
   sellerId: string,
-  product: Omit<ChatProductPayload, "type" | "introText">
+  product?: Omit<ChatProductPayload, "type" | "introText">
 ): Promise<FindOrCreateResult> {
   try {
     const res = await apiRequest<{ roomId: string; isNew: boolean }>(
@@ -142,7 +142,7 @@ export async function findOrCreateChatRoom(
         method: "POST",
         body: {
           sellerId,
-          product: {
+          product: product && {
             productId: product.productId,
             name: product.name,
             price: product.price,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { MessageSellerButton } from "@/components/stores/MessageSellerButton";
 import { StoreCatalog } from "@/components/stores/StoreCatalog";
 import { FeatherChevronDown } from "@/components/ui/appIcons";
 import { STORE_TYPE_LABEL } from "@/lib/labels";
@@ -60,6 +61,8 @@ export default async function StorePage({ params }: StorePageProps) {
             )}
           </div>
         </div>
+
+        <MessageSellerButton sellerId={store.id} />
 
         {/* Phones: collapsed by default, as in the app. */}
         <details className="group mb-1 lg:hidden">
