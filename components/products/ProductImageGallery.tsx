@@ -272,7 +272,7 @@ export function ProductImageGallery({
                     e.stopPropagation();
                     goTo(activeIndex - 1);
                   }}
-                  className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-4"
+                  className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-lg ring-2 ring-white/90 transition-colors hover:bg-black/85 sm:left-4"
                   aria-label="Previous image"
                 >
                   <ChevronLeft />
@@ -283,7 +283,7 @@ export function ProductImageGallery({
                     e.stopPropagation();
                     goTo(activeIndex + 1);
                   }}
-                  className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-4"
+                  className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-lg ring-2 ring-white/90 transition-colors hover:bg-black/85 sm:right-4"
                   aria-label="Next image"
                 >
                   <ChevronRight />
