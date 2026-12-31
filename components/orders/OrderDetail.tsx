@@ -10,6 +10,8 @@ import {
   CancelReasonField,
   useCancelReason,
 } from "@/components/orders/CancelReasonField";
+import { CallButtons } from "@/components/calls/CallButtons";
+import { SupportHelp } from "@/components/orders/SupportHelp";
 import { Card, PageHeader, StatusBadge } from "@/components/ui/PageElements";
 import { ApiError, apiRequest } from "@/lib/api";
 import { updateGuestOrderStatuses } from "@/lib/guestStore";
@@ -165,7 +167,7 @@ export function OrderDetail({
               )}
               {status === "shipped" && !canCancel && (
                 <p className="mt-2 text-sm text-muted">
-                  পার্সেল পাঠানো হয়েছে। কোনো সমস্যা হলে সেলারকে কল করুন।
+                  পার্সেল পাঠানো হয়েছে। কোনো সমস্যা হলে JBH সাপোর্টে যোগাযোগ করুন।
                 </p>
               )}
               {canCancel && (
@@ -186,11 +188,7 @@ export function OrderDetail({
             <h3 className="font-extrabold">বিক্রেতা</h3>
             <p className="mt-1">{seller.store_name}</p>
             <p className="text-sm text-muted">{seller.full_name}</p>
-            {seller.phone && (
-              <a href={`tel:${seller.phone}`} className="text-sm text-primary-strong">
-                {seller.phone}
-              </a>
-            )}
+            {!isGuest && <CallButtons />}
           </Card>
         )}
 
@@ -240,6 +238,8 @@ export function OrderDetail({
             </div>
           )}
         </Card>
+
+        <SupportHelp signedIn={!isGuest} />
 
         {!isGuest && order.status?.toLowerCase() === "completed" && (
           <Button href={`/review/${order.id}`} size="lg">রিভিউ দিন</Button>

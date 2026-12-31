@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { CallButtons } from "@/components/calls/CallButtons";
 import { Button } from "@/components/ui/Button";
 import { Card, PageHeader } from "@/components/ui/PageElements";
 import {
@@ -92,9 +93,12 @@ export function ChatThread({ roomId }: { roomId: string }) {
         title={room.product?.name ?? "চ্যাট"}
         description="সেলার ও ক্রেতার মধ্যে সরাসরি চ্যাট"
         action={
-          <Button href="/messages" variant="outline" size="sm">
-            ফিরে যান
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <CallButtons compact />
+            <Button href="/messages" variant="outline" size="sm">
+              ফিরে যান
+            </Button>
+          </div>
         }
       />
       {room.product && (

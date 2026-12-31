@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -13,6 +12,8 @@ import {
   CancelReasonField,
   useCancelReason,
 } from "@/components/orders/CancelReasonField";
+import { CallButtons } from "@/components/calls/CallButtons";
+import { SupportHelp } from "@/components/orders/SupportHelp";
 
 const STATUS_FLOW = ["pending", "processing", "shipped", "completed"] as const;
 
@@ -31,15 +32,6 @@ const NEXT_STEP: Record<string, { status: string; label: string; desc: string }>
   shipped: { status: "completed", label: "ডেলিভারি সম্পন্ন ও টাকা পেয়েছি", desc: "ক্রেতা পার্সেল পেয়েছেন এবং টাকা পরিশোধ করেছেন।" },
 };
 
-/** Bangladesh number → digits for wa.me (e.g. 01712… → 8801712…). */
-function whatsappNumber(phone: string): string | null {
-  const digits = (phone || "").replace(/\D/g, "");
-  if (/^8801\d{9}$/.test(digits)) return digits;
-  if (/^01\d{9}$/.test(digits)) return `88${digits}`;
-  if (/^1\d{9}$/.test(digits)) return `880${digits}`;
-  return digits.length >= 10 ? digits : null;
-}
-
 type OrderItem = {
   quantity: number;
   price_snapshot: number;
@@ -54,7 +46,6 @@ type Order = {
   status: string;
   created_at: string;
   full_name: string;
-  phone: string;
   email: string;
   city: string;
   delivery_address: string;
@@ -84,14 +75,6 @@ function BackIcon() {
   return (
     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-    </svg>
-  );
-}
-
-function PhoneIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
     </svg>
   );
 }
@@ -335,7 +318,6 @@ export function SalesDetail({ orderId }: { orderId: string }) {
   const pendingStep = nextStep && nextStep.status === pendingStatus ? nextStep : null;
   const deliveryFee = Number(order.delivery_fee) || 0;
   const amountToCollect = buyerTotal + deliveryFee;
-  const waNumber = whatsappNumber(order.phone);
 
   return (
     <div>
@@ -504,7 +486,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
               <div className="mt-6 rounded-2xl border border-border bg-surface p-4 text-sm">
                 <p className="font-bold text-foreground">ডেলিভারি আপনি নিজেই করবেন</p>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
-                  <li>ক্রেতাকে কল করে অর্ডার ও ঠিকানা নিশ্চিত করুন, তারপর &quot;অর্ডার গ্রহণ করুন&quot; চাপুন।</li>
+                  <li>অর্ডার ও ঠিকানা দেখে নিন, তারপর &quot;অর্ডার গ্রহণ করুন&quot; চাপুন।</li>
                   <li>নিজে বা আপনার পছন্দের কুরিয়ারে পার্সেল পাঠিয়ে &quot;পার্সেল পাঠিয়েছি&quot; চাপুন।</li>
                   <li>ক্রেতা পার্সেল পেয়ে টাকা দিলে &quot;ডেলিভারি সম্পন্ন&quot; চাপুন।</li>
                 </ol>
@@ -529,26 +511,6 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                 </div>
                 <p className="font-medium text-foreground">{order.full_name}</p>
               </div>
-              {order.phone && (
-                <a
-                  href={`tel:${order.phone}`}
-                  className="flex items-center gap-2 text-sm text-primary-strong hover:underline"
-                >
-                  <PhoneIcon />
-                  {order.phone}
-                </a>
-              )}
-              {order.phone && waNumber && (
-                <a
-                  href={`https://wa.me/${waNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-primary-strong hover:underline"
-                >
-                  <PhoneIcon />
-                  WhatsApp
-                </a>
-              )}
               {order.email && (
                 <a
                   href={`mailto:${order.email}`}
@@ -559,6 +521,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
                 </a>
               )}
             </div>
+            <CallButtons />
           </Card>
 
           <Card>
@@ -583,14 +546,7 @@ export function SalesDetail({ orderId }: { orderId: string }) {
             )}
           </Card>
 
-          <Card className="bg-surface">
-            <p className="text-sm text-muted">
-              এই অর্ডার নিয়ে সাহায্য লাগবে?{" "}
-              <Link href="/support" className="font-bold text-primary-strong hover:underline">
-                সাপোর্টে জানান
-              </Link>
-            </p>
-          </Card>
+          <SupportHelp />
         </div>
       </div>
 

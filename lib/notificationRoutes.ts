@@ -12,11 +12,13 @@ const SELLER_ORDER_TYPES = new Set([
   "order_cancel_response", // legacy
   "product_review",
   "sale_delivered",
+  "missed_call_seller",
 ]);
 
 /** Sent to the buyer of the order → buyer's order page. */
 const BUYER_ORDER_TYPES = new Set([
   "order_placed",
+  "missed_call_buyer",
   "order_processing",
   "order_shipped",
   "order_courier_booked",
@@ -32,7 +34,7 @@ export function notificationHref(item: {
 }): { href: string; label: string } | null {
   const { type, order_id: orderId, chat_room_id: roomId } = item;
 
-  if (type === "chat_message") {
+  if (type === "chat_message" || type === "missed_call") {
     return { href: roomId ? `/messages/${roomId}` : "/messages", label: "মেসেজ দেখুন →" };
   }
   // Admin switched the account type → profile, which shows the new menus.

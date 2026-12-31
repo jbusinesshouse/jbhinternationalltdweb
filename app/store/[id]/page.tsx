@@ -33,10 +33,9 @@ export default async function StorePage({ params }: StorePageProps) {
 
   const details = (
     <div className="flex flex-col gap-1 text-[13px] leading-[18px] text-[#4b5563]">
-      {store.phone && <p>Phone: {store.phone}</p>}
       {store.address && <p>Address: {store.address}</p>}
       {location && <p>Area: {location}</p>}
-      {!store.phone && !store.address && !location && <p>No extra details available</p>}
+      {!store.address && !location && <p>No extra details available</p>}
     </div>
   );
 
