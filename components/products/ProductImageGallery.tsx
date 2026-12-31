@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 type ProductImage = {
   image_url: string;
@@ -77,11 +78,12 @@ export function ProductImageGallery({
       if (e.key === "ArrowRight") goTo(activeIndex + 1);
     };
 
-    document.body.style.overflow = "hidden";
+    // On <html>: it has its own overflow rule, so locking <body> wouldn't stop the page.
+    document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [lightboxOpen, activeIndex, goTo, closeLightbox]);
@@ -217,7 +219,8 @@ export function ProductImageGallery({
         )}
       </div>
 
-      {lightboxOpen && (
+      {/* On <body>: inside the sticky image column, the header and product details draw over it. */}
+      {lightboxOpen && createPortal(
         <div
           className="fixed inset-0 z-[100] flex flex-col bg-black/95"
           role="dialog"
@@ -314,7 +317,8 @@ export function ProductImageGallery({
               ))}
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
